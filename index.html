@@ -3,28 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e13" id="meta-theme-color" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ed_cds_theme');
+        var theme = (saved === 'dayshift' || saved === 'nocturnist') ? saved : 'nocturnist';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'dayshift' ? '#f4f1ea' : '#0b0e13');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'nocturnist');
+      }
+    })();
+  </script>
   <title>ED Disposition CDS — Inpatient vs. Observation vs. Discharge</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
           colors: {
             brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              200: '#99f6e4',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a',
+              50: 'var(--brand-50)',
+              100: 'var(--brand-100)',
+              200: 'var(--brand-200)',
+              300: 'var(--brand-300)',
+              400: 'var(--brand-400)',
+              500: 'var(--brand-500)',
+              600: 'var(--brand-600)',
+              700: 'var(--brand-700)',
+              800: 'var(--brand-800)',
+              900: 'var(--brand-900)',
             }
           }
         }
@@ -32,61 +52,283 @@
     };
   </script>
   <style>
+    /* =====================================================================
+       THEME TOKENS — Nocturnist (Default Dark ED Console) & Day Shift (Editorial Paper)
+       ===================================================================== */
+    :root,
+    :root[data-theme="nocturnist"] {
+      color-scheme: dark;
+      --bg-canvas: #0b0e13;
+      --bg-banner: #07090d;
+      --border-banner: #1a212e;
+      --bg-header: rgba(11, 14, 19, 0.88);
+      --bg-surface: #121720;
+      --bg-surface-elevated: #171e2a;
+      --bg-surface-subtle: #0e131b;
+      --bg-surface-muted: #1b2432;
+      --border-subtle: #202938;
+      --border-default: #293447;
+      --border-strong: #394860;
+      --text-primary: #eef2f7;
+      --text-secondary: #c0cad8;
+      --text-muted: #8b9ab0;
+      --text-faint: #67768c;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.24);
+      --shadow-chip: 0 6px 18px rgba(217, 155, 67, 0.16);
+      --chip-active-text: #0b0e13;
+      --chip-active-sub: rgba(11, 14, 19, 0.78);
+      --scroll-track: #0f141c;
+      --scroll-thumb: #2b374a;
+      --scroll-thumb-hover: #3d4d66;
+
+      /* Refined Burnished Amber/Copper Accent (Distinctly NOT MDCalc teal/blue) */
+      --brand-50: rgba(217, 155, 67, 0.11);
+      --brand-100: rgba(217, 155, 67, 0.18);
+      --brand-200: rgba(217, 155, 67, 0.30);
+      --brand-300: #e8b35e;
+      --brand-400: #e0a74e;
+      --brand-500: #d99b43;
+      --brand-600: #c98a32;
+      --brand-700: #e0a74e;
+      --brand-800: #f0c980;
+      --brand-900: #fae2b3;
+    }
+
+    :root[data-theme="dayshift"] {
+      color-scheme: light;
+      --bg-canvas: #f4f1ea;
+      --bg-banner: #20231f;
+      --border-banner: #2f342d;
+      --bg-header: rgba(244, 241, 234, 0.90);
+      --bg-surface: #fcfaf6;
+      --bg-surface-elevated: #ffffff;
+      --bg-surface-subtle: #f1ede4;
+      --bg-surface-muted: #e6e0d3;
+      --border-subtle: #e2dcd0;
+      --border-default: #d5cec0;
+      --border-strong: #beb6a6;
+      --text-primary: #1c1917;
+      --text-secondary: #3f3b36;
+      --text-muted: #625c53;
+      --text-faint: #847d73;
+      --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 4px 14px rgba(28, 25, 23, 0.04);
+      --shadow-chip: 0 4px 14px rgba(47, 79, 66, 0.22);
+      --chip-active-text: #fcfaf6;
+      --chip-active-sub: #dce6e1;
+      --scroll-track: #ece7dc;
+      --scroll-thumb: #c8c0b1;
+      --scroll-thumb-hover: #a79e8e;
+
+      /* Refined Editorial Deep Forest-Slate Accent */
+      --brand-50: #eef3f0;
+      --brand-100: #dce7e1;
+      --brand-200: #b9cec3;
+      --brand-300: #8bad9c;
+      --brand-400: #5c8773;
+      --brand-500: #3d6b58;
+      --brand-600: #345c4b;
+      --brand-700: #2b4d3f;
+      --brand-800: #213c31;
+      --brand-900: #182c24;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Editorial typography polish for Day Shift headings */
+    :root[data-theme="dayshift"] h1.brand-wordmark {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+      font-weight: 400;
+    }
+    :root[data-theme="nocturnist"] h1.brand-wordmark {
+      font-family: 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Structural surfaces */
+    .safety-banner {
+      background-color: var(--bg-banner);
+      border-bottom: 1px solid var(--border-banner);
+      color: #e6ecf5;
+    }
+    header.app-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     .card-surface {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 1rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Brand badge & active chips */
+    .brand-icon-box {
+      background-color: var(--brand-700);
+      color: var(--chip-active-text);
+      border: 1px solid var(--brand-600);
     }
     .dx-chip {
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
+      background-color: var(--bg-surface-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
     }
     .dx-chip:hover {
-      border-color: #0d9488;
-      background-color: #f0fdfa;
+      border-color: var(--brand-500);
+      background-color: var(--brand-50);
     }
     .dx-chip.active {
-      border-color: #0f766e;
-      background-color: #0f766e;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+      border-color: var(--brand-700);
+      background-color: var(--brand-700);
+      color: var(--chip-active-text);
+      box-shadow: var(--shadow-chip);
     }
     .dx-chip.active .dx-sub {
-      color: #ccfbf1;
+      color: var(--chip-active-sub);
     }
-    input[type="range"] {
-      accent-color: #0f766e;
+
+    /* Theme Toggle Control */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 0.7rem;
+      background-color: var(--bg-surface-muted);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
     }
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 0.55rem;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .theme-toggle-btn:hover {
+      color: var(--text-primary);
+    }
+    .theme-toggle-btn[aria-pressed="true"] {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Theme-aware overrides for Tailwind utility classes across static & JS-rendered UI */
+    .bg-white { background-color: var(--bg-surface-elevated) !important; }
+    .bg-slate-50, .bg-slate-50\/40, .bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-50\/80 {
+      background-color: var(--bg-surface-subtle) !important;
+    }
+    .bg-slate-100 { background-color: var(--bg-surface-muted) !important; }
+    .bg-slate-200 { background-color: var(--border-default) !important; }
+    .text-slate-900, .text-slate-800 { color: var(--text-primary) !important; }
+    .text-slate-700, .text-slate-600 { color: var(--text-secondary) !important; }
+    .text-slate-500 { color: var(--text-muted) !important; }
+    .text-slate-400 { color: var(--text-faint) !important; }
+    .border-slate-100, .border-slate-200, .border-slate-200\/80 { border-color: var(--border-subtle) !important; }
+    .border-slate-300 { border-color: var(--border-default) !important; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle) !important; }
+
+    /* Ensure high-contrast button text on active brand-700 pills in Nocturnist dark mode */
+    :root[data-theme="nocturnist"] .bg-brand-700.text-white,
+    :root[data-theme="nocturnist"] button.bg-brand-700,
+    :root[data-theme="nocturnist"] .bg-brand-700 .text-white {
+      color: #0b0e13 !important;
+    }
+    :root[data-theme="nocturnist"] .bg-slate-800.text-white {
+      background-color: #2b374a !important;
+      color: #eef2f7 !important;
+    }
+    :root[data-theme="nocturnist"] input,
+    :root[data-theme="nocturnist"] select,
+    :root[data-theme="nocturnist"] textarea {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-subtle);
+      border-color: var(--border-default);
+    }
+    :root[data-theme="nocturnist"] input::placeholder,
+    :root[data-theme="nocturnist"] textarea::placeholder {
+      color: var(--text-faint);
+    }
+    :root[data-theme="nocturnist"] .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
+    :root[data-theme="nocturnist"] .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22) !important; }
+    :root[data-theme="nocturnist"] .text-emerald-700,
+    :root[data-theme="nocturnist"] .text-emerald-800,
+    :root[data-theme="nocturnist"] .text-emerald-900 { color: #6ee7b7 !important; }
+    :root[data-theme="nocturnist"] .border-emerald-200 { border-color: rgba(16, 185, 129, 0.35) !important; }
+
+    :root[data-theme="nocturnist"] .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
+    :root[data-theme="nocturnist"] .bg-amber-100 { background-color: rgba(245, 158, 11, 0.22) !important; }
+    :root[data-theme="nocturnist"] .text-amber-700,
+    :root[data-theme="nocturnist"] .text-amber-800,
+    :root[data-theme="nocturnist"] .text-amber-900 { color: #fcd34d !important; }
+    :root[data-theme="nocturnist"] .border-amber-200 { border-color: rgba(245, 158, 11, 0.35) !important; }
+
+    :root[data-theme="nocturnist"] .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+    :root[data-theme="nocturnist"] .bg-rose-100 { background-color: rgba(244, 63, 94, 0.22) !important; }
+    :root[data-theme="nocturnist"] .text-rose-700,
+    :root[data-theme="nocturnist"] .text-rose-800,
+    :root[data-theme="nocturnist"] .text-rose-900 { color: #fda4af !important; }
+    :root[data-theme="nocturnist"] .border-rose-200 { border-color: rgba(244, 63, 94, 0.35) !important; }
+
+    :root[data-theme="nocturnist"] .bg-blue-50,
+    :root[data-theme="nocturnist"] .bg-sky-50,
+    :root[data-theme="nocturnist"] .bg-indigo-50 { background-color: rgba(148, 163, 184, 0.14) !important; }
+    :root[data-theme="nocturnist"] .text-blue-700,
+    :root[data-theme="nocturnist"] .text-blue-800,
+    :root[data-theme="nocturnist"] .text-sky-700,
+    :root[data-theme="nocturnist"] .text-indigo-700 { color: #cbd5e1 !important; }
+
+    :root[data-theme="dayshift"] .bg-slate-800.text-white {
+      background-color: #2b4d3f !important;
+      color: #fcfaf6 !important;
+    }
+    :root[data-theme="dayshift"] input,
+    :root[data-theme="dayshift"] select,
+    :root[data-theme="dayshift"] textarea {
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+
+    input[type="range"] { accent-color: var(--brand-500); }
     .custom-checkbox {
       width: 1.1rem;
       height: 1.1rem;
-      accent-color: #0f766e;
+      accent-color: var(--brand-600);
       cursor: pointer;
     }
-    .toast-enter {
-      animation: toastSlideUp 0.22s ease-out;
-    }
+    .toast-enter { animation: toastSlideUp 0.22s ease-out; }
     @keyframes toastSlideUp {
       from { transform: translate(-50%, 16px); opacity: 0; }
       to { transform: translate(-50%, 0); opacity: 1; }
     }
-    .fade-in {
-      animation: fadeIn 0.2s ease-out;
-    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
   </style>
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -100,7 +342,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Non-Intrusive Safety & No-PHI Banner -->
-  <div class="bg-slate-900 text-slate-100 border-b border-slate-800">
+  <div class="safety-banner">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 shrink-0">
@@ -118,19 +360,32 @@
   </div>
 
   <!-- Top Navigation Header -->
-  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+  <header class="app-header sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+        <div class="w-9 h-9 rounded-xl brand-icon-box flex items-center justify-center shadow-sm shrink-0">
           <i data-lucide="activity" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">ED Disposition CDS</h1>
+          <h1 class="brand-wordmark text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">ED Disposition CDS</h1>
           <p class="text-xs text-slate-500 hidden sm:block truncate">Inpatient vs. Observation vs. Safe Discharge Support</p>
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Theme Toggle: Nocturnist (default) vs. Day Shift -->
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button id="theme-btn-nocturnist" type="button" onclick="setTheme('nocturnist')" aria-pressed="true" class="theme-toggle-btn" title="Nocturnist (Dark Shift Console)">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Nocturnist</span>
+          </button>
+          <button id="theme-btn-dayshift" type="button" onclick="setTheme('dayshift')" aria-pressed="false" class="theme-toggle-btn" title="Day Shift (Warm Editorial)">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Day Shift</span>
+          </button>
+        </div>
+
+        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
         <button id="tab-evaluate" type="button" onclick="switchTab('evaluate')"
           class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-brand-800 shadow-sm">
           <i data-lucide="clipboard-check" class="w-4 h-4"></i>
@@ -143,7 +398,8 @@
           <span class="sm:hidden">Analytics</span>
           <span id="nav-log-count" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
         </button>
-      </nav>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -6249,6 +6505,39 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+  
+    // =========================================================================
+    //  THEME MANAGER — Nocturnist (default) & Day Shift (persisted in localStorage)
+    // =========================================================================
+    function applyThemeUI(theme) {
+      const nBtn = document.getElementById('theme-btn-nocturnist');
+      const dBtn = document.getElementById('theme-btn-dayshift');
+      if (nBtn) nBtn.setAttribute('aria-pressed', theme === 'nocturnist' ? 'true' : 'false');
+      if (dBtn) dBtn.setAttribute('aria-pressed', theme === 'dayshift' ? 'true' : 'false');
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', theme === 'dayshift' ? '#f4f1ea' : '#0b0e13');
+    }
+
+    function setTheme(theme) {
+      const next = theme === 'dayshift' ? 'dayshift' : 'nocturnist';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('ed_cds_theme', next); } catch (e) {}
+      applyThemeUI(next);
+      if (typeof renderCharts === 'function' && state && state.activeTab === 'analytics') {
+        try { renderCharts(); } catch (e) {}
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    (function initThemeButtonState() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'nocturnist';
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => applyThemeUI(cur));
+      } else {
+        applyThemeUI(cur);
+      }
+    })();
+
   </script>
 </body>
 </html>
