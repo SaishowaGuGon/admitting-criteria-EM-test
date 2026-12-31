@@ -216,6 +216,29 @@
             <p id="cfs-desc" class="text-[11px] text-slate-500 mt-1.5 leading-snug">Select the patient's usual baseline (2 weeks pre-illness) or leave unset. Ref: Rockwood et al., CMAJ 2005; v2.0 2020.</p>
           </div>
         </div>
+
+        <!-- Universal PAWSS (Optional 10-Item Alcohol Withdrawal Risk Screen, 0–10) -->
+        <div class="mt-3 pt-3 border-t border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-700"></i>
+                PAWSS — Alcohol Withdrawal Risk (Optional Baseline, 0–10)
+              </div>
+              <span id="pawss-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Not assessed</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="pawss-toggle-btn" type="button" onclick="togglePawssPanel()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all">Assess PAWSS</button>
+              <button id="pawss-clear-btn" type="button" onclick="resetPawss()"
+                class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-rose-600">Set Not Assessed</button>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1 leading-snug">Sex-neutral · predicts severe/complicated AWS risk <em>before</em> peak active withdrawal across any diagnosis. PAWSS ≥ 4 triggers universal escalation review. Ref: Maldonado et al., <em>Alcohol</em> 2014; <em>Alcohol Alcohol</em> 2015.</p>
+          <div id="pawss-panel" class="hidden mt-2.5 pt-2.5 border-t border-slate-100">
+            <div id="pawss-items" class="grid grid-cols-1 md:grid-cols-2 gap-1.5"></div>
+          </div>
+        </div>
       </div>
 
       <!-- 2-Column Assessment + Sticky Recommendation -->
@@ -618,7 +641,7 @@
 
   <script id="embedded-diagnoses" type="application/json">
 {
-  "schemaVersion": "1.3.0",
+  "schemaVersion": "1.4.0",
   "title": "ED Disposition CDS — Clinical Pathways",
   "description": "Standalone peer-reviewed scoring pathways for Inpatient vs. Observation vs. Safe Discharge decision support. All thresholds and justification templates are declarative JSON for easy institutional customization.",
   "lastUpdated": "2026-12-31",
@@ -1240,8 +1263,8 @@
     },
     {
       "id": "ugib",
-      "name": "Upper GI Bleed",
-      "short": "Upper GI Bleed",
+      "name": "GI Bleed",
+      "short": "GI Bleed",
       "category": "Gastrointestinal",
       "scoringSystem": "Glasgow-Blatchford Score (GBS)",
       "citation": "Blatchford O, Murray WR, Blatchford M. Lancet. 2000;356(9238):1318–1321.",
@@ -2731,79 +2754,6 @@
               "min": 2,
               "max": 4,
               "tier": "Significant–Severe Agitation (Escalation / High-Acuity)",
-              "level": "high"
-            }
-          ]
-        },
-        {
-          "id": "pawss",
-          "shortLabel": "PAWSS",
-          "scoringSystem": "PAWSS (Prediction of Alcohol Withdrawal Severity Scale)",
-          "citation": "Maldonado JR, Sher Y, Ashouri JF, et al. Alcohol. 2014;48(4):375–390; Alcohol Alcohol. 2015;50(5):509–518. (Predicts risk of complicated AWS before peak active withdrawal; pair with CIWA-Ar, mMINDS, or BAWS for active symptoms.)",
-          "scoreType": "checkbox",
-          "scoreItems": [
-            {
-              "id": "intox_30d",
-              "label": "Recently intoxicated or drunk (within past 30 days)",
-              "pts": 1
-            },
-            {
-              "id": "rehab",
-              "label": "Previous alcohol rehabilitation / treatment",
-              "pts": 1
-            },
-            {
-              "id": "prev_aws",
-              "label": "Previous episodes of alcohol withdrawal",
-              "pts": 1
-            },
-            {
-              "id": "blackouts",
-              "label": "Previous alcohol-related blackouts",
-              "pts": 1
-            },
-            {
-              "id": "seizures",
-              "label": "Previous alcohol withdrawal seizures",
-              "pts": 1
-            },
-            {
-              "id": "dts",
-              "label": "Previous delirium tremens (DTs)",
-              "pts": 1
-            },
-            {
-              "id": "cns_dep",
-              "label": "Combined alcohol with other CNS depressants / downers (past 90 days)",
-              "pts": 1
-            },
-            {
-              "id": "other_sub",
-              "label": "Combined alcohol with any other substance of abuse (past 90 days)",
-              "pts": 1
-            },
-            {
-              "id": "bal_200",
-              "label": "Blood alcohol level (BAL) ≥ 200 mg/dL on presentation",
-              "pts": 1
-            },
-            {
-              "id": "autonomic",
-              "label": "Evidence of increased autonomic activity (HR > 120, tremor, sweats, agitation, nausea)",
-              "pts": 1
-            }
-          ],
-          "thresholds": [
-            {
-              "min": 0,
-              "max": 3,
-              "tier": "Low Risk (< 4; routine withdrawal monitoring)",
-              "level": "low"
-            },
-            {
-              "min": 4,
-              "max": 10,
-              "tier": "High Risk (≥ 4; complicated/severe AWS risk — prophylaxis indicated)",
               "level": "high"
             }
           ]
@@ -4748,6 +4698,79 @@
           "desc": "Approaching end of life (< 6 mo life expectancy)."
         }
       ]
+    },
+    "pawss": {
+      "id": "pawss",
+      "shortLabel": "PAWSS",
+      "scoringSystem": "PAWSS (Prediction of Alcohol Withdrawal Severity Scale)",
+      "sexNeutral": true,
+      "citation": "Maldonado JR, Sher Y, Ashouri JF, et al. Alcohol. 2014;48(4):375–390; Alcohol Alcohol. 2015;50(5):509–518. (Universal baseline screen for complicated AWS risk prior to peak active withdrawal; pair with CIWA-Ar, mMINDS, or BAWS if active symptoms emerge.)",
+      "items": [
+        {
+          "id": "intox_30d",
+          "label": "Recently intoxicated or drunk (within past 30 days)",
+          "pts": 1
+        },
+        {
+          "id": "rehab",
+          "label": "Previous alcohol rehabilitation / treatment",
+          "pts": 1
+        },
+        {
+          "id": "prev_aws",
+          "label": "Previous episodes of alcohol withdrawal",
+          "pts": 1
+        },
+        {
+          "id": "blackouts",
+          "label": "Previous alcohol-related blackouts",
+          "pts": 1
+        },
+        {
+          "id": "seizures",
+          "label": "Previous alcohol withdrawal seizures",
+          "pts": 1
+        },
+        {
+          "id": "dts",
+          "label": "Previous delirium tremens (DTs)",
+          "pts": 1
+        },
+        {
+          "id": "cns_dep",
+          "label": "Combined alcohol with other CNS depressants / downers (past 90 days)",
+          "pts": 1
+        },
+        {
+          "id": "other_sub",
+          "label": "Combined alcohol with any other substance of abuse (past 90 days)",
+          "pts": 1
+        },
+        {
+          "id": "bal_200",
+          "label": "Blood alcohol level (BAL) ≥ 200 mg/dL on presentation",
+          "pts": 1
+        },
+        {
+          "id": "autonomic",
+          "label": "Evidence of increased autonomic activity (HR > 120, tremor, sweats, agitation, nausea)",
+          "pts": 1
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 3,
+          "tier": "Low Risk (< 4; routine withdrawal monitoring)",
+          "level": "low"
+        },
+        {
+          "min": 4,
+          "max": 10,
+          "tier": "High Risk (≥ 4; severe/complicated AWS risk — escalation & prophylaxis indicated)",
+          "level": "high"
+        }
+      ]
     }
   }
 }
@@ -4780,6 +4803,89 @@
       { score: 8, label: 'Living with Very Severe Frailty', desc: 'Fully dependent; limited reserve to recover from minor illness.' },
       { score: 9, label: 'Terminally Ill', desc: 'Approaching end of life (< 6 mo life expectancy).' }
     ];
+
+    const PAWSS_ITEMS = [{"id": "intox_30d", "label": "Recently intoxicated or drunk (within past 30 days)", "pts": 1}, {"id": "rehab", "label": "Previous alcohol rehabilitation / treatment", "pts": 1}, {"id": "prev_aws", "label": "Previous episodes of alcohol withdrawal", "pts": 1}, {"id": "blackouts", "label": "Previous alcohol-related blackouts", "pts": 1}, {"id": "seizures", "label": "Previous alcohol withdrawal seizures", "pts": 1}, {"id": "dts", "label": "Previous delirium tremens (DTs)", "pts": 1}, {"id": "cns_dep", "label": "Combined alcohol with other CNS depressants / downers (past 90 days)", "pts": 1}, {"id": "other_sub", "label": "Combined alcohol with any other substance of abuse (past 90 days)", "pts": 1}, {"id": "bal_200", "label": "Blood alcohol level (BAL) ≥ 200 mg/dL on presentation", "pts": 1}, {"id": "autonomic", "label": "Evidence of increased autonomic activity (HR > 120, tremor, sweats, agitation, nausea)", "pts": 1}];
+
+    function getPawssScore() {
+      if (!state.pawssAssessed) return null;
+      return PAWSS_ITEMS.reduce((sum, it) => sum + (state.pawssFlags[it.id] ? it.pts : 0), 0);
+    }
+
+    function togglePawssPanel() {
+      const panel = document.getElementById('pawss-panel');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      if (willOpen) {
+        state.pawssAssessed = true;
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+      renderPawssUI();
+      recalculate();
+    }
+
+    function togglePawssItem(id, checked) {
+      state.pawssAssessed = true;
+      state.pawssFlags[id] = !!checked;
+      renderPawssUI();
+      recalculate();
+    }
+
+    function resetPawss() {
+      state.pawssAssessed = false;
+      state.pawssFlags = {};
+      const panel = document.getElementById('pawss-panel');
+      if (panel) panel.classList.add('hidden');
+      renderPawssUI();
+      recalculate();
+    }
+
+    function renderPawssUI() {
+      const pill = document.getElementById('pawss-status-pill');
+      const toggleBtn = document.getElementById('pawss-toggle-btn');
+      const clearBtn = document.getElementById('pawss-clear-btn');
+      const panel = document.getElementById('pawss-panel');
+      const itemsEl = document.getElementById('pawss-items');
+      if (!itemsEl) return;
+
+      const score = getPawssScore();
+      if (score === null) {
+        if (pill) {
+          pill.textContent = 'Not assessed';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+        if (clearBtn) clearBtn.classList.add('hidden');
+      } else if (score >= 4) {
+        if (pill) {
+          pill.textContent = `PAWSS ${score}/10 · High Risk (≥ 4)`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        }
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } else {
+        if (pill) {
+          pill.textContent = `PAWSS ${score}/10 · Low Risk (< 4)`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      }
+
+      if (toggleBtn && panel) {
+        const isOpen = !panel.classList.contains('hidden');
+        toggleBtn.textContent = isOpen ? 'Collapse PAWSS' : (score !== null ? 'Edit PAWSS' : 'Assess PAWSS');
+      }
+
+      itemsEl.innerHTML = PAWSS_ITEMS.map(it => {
+        const checked = !!state.pawssFlags[it.id];
+        return `
+          <label class="flex items-start gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-all ${checked ? 'border-brand-600 bg-brand-50/60 text-slate-900 font-semibold' : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePawssItem('${it.id}', this.checked)" class="mt-0.5 rounded border-slate-300 text-brand-700 focus:ring-brand-500" />
+            <span class="flex-1 leading-snug">${it.label}</span>
+            <span class="shrink-0 font-bold text-[10px] px-1.5 py-0.5 rounded ${checked ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-500'}">+${it.pts}</span>
+          </label>
+        `;
+      }).join('');
+    }
 
     function renderCfsSelector() {
       const container = document.getElementById('cfs-selector');
@@ -4821,6 +4927,7 @@
     function setCfsScore(val) {
       state.cfsScore = val;
       renderCfsSelector();
+      renderPawssUI();
       recalculate();
     }
 
@@ -4980,6 +5087,8 @@
       activeScaleId: {},
       patientAge: null,
       cfsScore: null,
+      pawssAssessed: false,
+      pawssFlags: {},
       searchQuery: '',
       scoreValues: {},    // keyed by dxId -> { itemId: number/bool }
       redFlags: {},       // keyed by dxId -> { flagId: bool }
@@ -5004,6 +5113,7 @@
       renderDxGrid();
       renderQuestionnaire();
       renderCfsSelector();
+      renderPawssUI();
       renderSocialFactors();
       renderTwoMidnight();
       recalculate();
@@ -5088,17 +5198,58 @@
     // =========================================================================
     //  RENDER: DIAGNOSIS SELECTOR
     // =========================================================================
+    function getCompactPrimaryLabel(d) {
+      const map = {
+        cap: 'CURB-65',
+        acs: 'HEART',
+        ugib: 'GBS',
+        syncope: 'SFSR',
+        etoh: 'CIWA-Ar',
+        ssti: 'IDSA',
+        copd: 'Severity',
+        sepsis: 'qSOFA',
+        tia: 'ABCD2'
+      };
+      if (map[d.id]) return map[d.id];
+      return String(d.scoringSystem || '').split('(')[0].trim();
+    }
+
+    function getCompactAltLabel(a) {
+      const map = {
+        psi: 'PSI/PORT',
+        oakland: 'Oakland',
+        lrinec: 'LRINEC',
+        decaf: 'DECAF'
+      };
+      if (map[a.id]) return map[a.id];
+      return String(a.shortLabel || a.scoringSystem || a.id).split('(')[0].trim();
+    }
+
+    function formatDxSubheading(d) {
+      if (Array.isArray(d.altScales) && d.altScales.length > 0) {
+        return [getCompactPrimaryLabel(d), ...d.altScales.map(getCompactAltLabel)].join(' · ');
+      }
+      return d.scoringSystem;
+    }
+
     function renderDxGrid() {
       const grid = document.getElementById('dx-grid');
       const emptyMsg = document.getElementById('dx-empty');
       const q = state.searchQuery;
 
-      const filtered = DIAGNOSES.filter(d =>
-        !q ||
-        d.name.toLowerCase().includes(q) ||
-        d.short.toLowerCase().includes(q) ||
-        d.scoringSystem.toLowerCase().includes(q)
-      );
+      const filtered = DIAGNOSES.filter(d => {
+        if (!q) return true;
+        const altMatch = Array.isArray(d.altScales) && d.altScales.some(a =>
+          (a.shortLabel || '').toLowerCase().includes(q) ||
+          (a.scoringSystem || '').toLowerCase().includes(q)
+        );
+        return (
+          d.name.toLowerCase().includes(q) ||
+          d.short.toLowerCase().includes(q) ||
+          d.scoringSystem.toLowerCase().includes(q) ||
+          altMatch
+        );
+      });
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
@@ -5109,11 +5260,13 @@
 
       grid.innerHTML = filtered.map(d => {
         const active = d.id === state.selectedDxId;
+        const sub = formatDxSubheading(d);
+        const safeTitle = sub.replace(/"/g, '&quot;');
         return `
           <button type="button" onclick="selectDiagnosis('${d.id}')"
             class="dx-chip text-left p-2.5 sm:p-3 rounded-xl border ${active ? 'active' : 'border-slate-200 bg-white text-slate-800'}">
             <div class="text-xs font-bold leading-snug">${d.short}</div>
-            <div class="dx-sub text-[10px] mt-0.5 truncate ${active ? '' : 'text-slate-500'}">${d.scoringSystem}</div>
+            <div class="dx-sub text-[10px] mt-0.5 leading-tight break-words ${active ? '' : 'text-slate-500'}" title="${safeTitle}">${sub}</div>
           </button>
         `;
       }).join('');
@@ -5137,9 +5290,13 @@
       document.getElementById('case-tag').value = '';
       state.patientAge = null;
       state.cfsScore = null;
+      state.pawssAssessed = false;
+      state.pawssFlags = {};
+      const pp = document.getElementById('pawss-panel'); if (pp) pp.classList.add('hidden');
       const ua = document.getElementById('universal-age'); if (ua) ua.value = '';
       const uc = document.getElementById('universal-age-clear'); if (uc) uc.classList.add('hidden');
       renderCfsSelector();
+      renderPawssUI();
       renderQuestionnaire();
       renderSocialFactors();
       renderTwoMidnight();
@@ -5532,6 +5689,24 @@
         auditRisk = 'Low';
       }
 
+      // Universal PAWSS (Alcohol Withdrawal Risk) overlay — applies across all 19 pathways
+      const pawssScore = getPawssScore();
+      if (pawssScore !== null) {
+        if (pawssScore >= 4) {
+          drivers.push(`PAWSS ${pawssScore}/10 — high risk of severe/complicated alcohol withdrawal (prophylaxis & monitoring indicated)`);
+          if (status === 'Safe for Discharge') {
+            status = 'Observation Status';
+            confidence = 'Borderline — Review';
+            auditRisk = 'Moderate';
+            borderline = 'PAWSS ≥ 4 indicates high risk of severe/complicated alcohol withdrawal even without active symptoms. Escalate to Observation review with withdrawal prophylaxis / symptom-triggered monitoring (CIWA-Ar, mMINDS, or BAWS).';
+          } else {
+            borderline = (borderline ? borderline + ' ' : '') + `PAWSS ${pawssScore}/10 (≥ 4): Elevated withdrawal-monitoring and prophylaxis risk during ${status.toLowerCase()}.`;
+          }
+        } else {
+          drivers.push(`PAWSS ${pawssScore}/10 — low risk of complicated alcohol withdrawal`);
+        }
+      }
+
       // Universal Baseline Frailty (CFS v2.0) overlay
       const cfs = state.cfsScore;
       if (cfs !== null) {
@@ -5644,6 +5819,7 @@
         `Primary Condition: ${res.dx.name}`,
         ...(state.patientAge !== null ? [`Patient Age: ${state.patientAge} years (sex-neutral)`] : []),
         ...(state.cfsScore !== null ? [`Baseline Frailty: CFS ${state.cfsScore} — ${(CFS_LEVELS.find(l => l.score === state.cfsScore) || {}).label || ''} (CFS v2.0)`] : []),
+        ...(getPawssScore() !== null ? [`Universal PAWSS: ${getPawssScore()}/10 (${getPawssScore() >= 4 ? 'High Risk ≥ 4 — Complicated/Severe AWS' : 'Low Risk < 4'})`] : []),
         `Validated Scale: ${res.sc.scoringSystem} = ${res.scoreDisplay} (${res.interp.tier})`,
         `Recommended Status: ${res.status} (${res.confidence})`,
         ''
@@ -5684,6 +5860,10 @@
           ? 'Expected stay < 2 midnights; meets CMS case-by-case exception rationale based on acute risk & intensity (§ 412.3(d)(3)).'
           : 'Expected duration of hospital care is < 2 midnights; aligns with Observation or outpatient discharge.';
       lines.push(`TWO-MIDNIGHT CHECK: ${tmText}`);
+      const jPawss = getPawssScore();
+      if (jPawss !== null && jPawss >= 4) {
+        lines.push(`ALCOHOL WITHDRAWAL RISK (PAWSS ${jPawss}/10 ≥ 4): Elevated risk of severe/complicated alcohol withdrawal; initiate prophylaxis and symptom-triggered monitoring (CIWA-Ar, mMINDS, or BAWS). Ref: Maldonado et al., Alcohol 2014 / Alcohol Alcohol 2015.`);
+      }
       if (state.cfsScore !== null && state.cfsScore >= 7) {
         lines.push('GOALS OF CARE / FRAILTY NOTE: High baseline frailty (CFS 7–9); confirm caregiver support, code status, and goals-of-care / palliative alignment.');
       } else if (state.cfsScore !== null && state.cfsScore >= 5) {
@@ -5764,6 +5944,7 @@
         socialCount: res.triggeredSocial.length,
         patientAge: state.patientAge,
         cfsScore: state.cfsScore,
+        pawssScore: getPawssScore(),
         twoMidnight: res.tm,
         toolRecommendation: res.status,
         actualOutcome: document.getElementById('modal-outcome').value,
@@ -5890,7 +6071,7 @@
               <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${outColor}">${l.actualOutcome}</span></td>
               <td class="py-2.5 px-4 whitespace-nowrap text-slate-600">${l.payerType || '—'}</td>
               <td class="py-2.5 px-4 max-w-[200px] truncate text-slate-500" title="${(l.note || '').replace(/"/g, '&quot;')}">
-                ${l.patientAge != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${l.patientAge}y</span>` : ''}${l.cfsScore != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded ${l.cfsScore >= 7 ? 'bg-rose-50 text-rose-700' : l.cfsScore >= 5 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'} text-[10px] font-semibold">CFS ${l.cfsScore}</span>` : ''}${l.socialCount > 0 ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${l.socialCount} soc</span>` : ''}
+                ${l.patientAge != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${l.patientAge}y</span>` : ''}${l.cfsScore != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded ${l.cfsScore >= 7 ? 'bg-rose-50 text-rose-700' : l.cfsScore >= 5 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'} text-[10px] font-semibold">CFS ${l.cfsScore}</span>` : ''}${l.pawssScore != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded ${l.pawssScore >= 4 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'} text-[10px] font-semibold">PAWSS ${l.pawssScore}</span>` : ''}${l.socialCount > 0 ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${l.socialCount} soc</span>` : ''}
                 ${l.note || '—'}
               </td>
               <td class="py-2.5 px-4 text-right">
@@ -6028,7 +6209,7 @@
         mime = 'application/json';
         filename = `ed_disposition_cases_${dateStr}.json`;
       } else {
-        const headers = ['id', 'timestamp', 'dxId', 'dxName', 'scoreName', 'score', 'patientAge', 'cfsScore', 'redFlagCount', 'socialCount', 'twoMidnight', 'toolRecommendation', 'actualOutcome', 'payerType', 'note'];
+        const headers = ['id', 'timestamp', 'dxId', 'dxName', 'scoreName', 'score', 'patientAge', 'cfsScore', 'pawssScore', 'redFlagCount', 'socialCount', 'twoMidnight', 'toolRecommendation', 'actualOutcome', 'payerType', 'note'];
         const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const rows = state.logs.map(l => headers.map(h => escape(l[h])).join(','));
         content = [headers.join(','), ...rows].join('\n');
