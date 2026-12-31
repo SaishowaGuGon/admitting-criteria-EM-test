@@ -185,6 +185,39 @@
         <p id="dx-empty" class="hidden text-center text-xs text-slate-500 py-4">No diagnoses match your search. Try clearing the filter or selecting <strong>General / Other Diagnosis</strong>.</p>
       </div>
 
+      <!-- Universal Patient Baseline Bar (Sex-Neutral Age + CFS v2.0) -->
+      <div class="card-surface p-4 sm:p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Universal Patient Age -->
+          <div class="lg:col-span-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="universal-age" class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-700"></i>
+                Patient Age (years)
+              </label>
+              <button id="universal-age-clear" type="button" onclick="clearUniversalAge()" class="hidden text-[10px] font-semibold text-slate-400 hover:text-rose-600">Clear</button>
+            </div>
+            <input id="universal-age" type="number" min="18" max="115" placeholder="e.g., 68 (auto-syncs)"
+              oninput="handleUniversalAgeInput(this.value)"
+              class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+            <p class="text-[10px] text-slate-500 mt-1 leading-snug">Sex-neutral · auto-syncs CURB-65, PSI, HEART, EDACS, sPESI, BISAP, Oakland, McMahon, ABCD2 &amp; CHA2DS2-VA.</p>
+          </div>
+
+          <!-- Clinical Frailty Scale (CFS v2.0, Optional 1–9) -->
+          <div class="lg:col-span-9">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-brand-700"></i>
+                Clinical Frailty Scale (CFS v2.0, Optional Baseline)
+              </div>
+              <span id="cfs-status-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Not assessed</span>
+            </div>
+            <div id="cfs-selector" class="flex flex-wrap gap-1.5"></div>
+            <p id="cfs-desc" class="text-[11px] text-slate-500 mt-1.5 leading-snug">Select the patient's usual baseline (2 weeks pre-illness) or leave unset. Ref: Rockwood et al., CMAJ 2005; v2.0 2020.</p>
+          </div>
+        </div>
+      </div>
+
       <!-- 2-Column Assessment + Sticky Recommendation -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -585,7 +618,7 @@
 
   <script id="embedded-diagnoses" type="application/json">
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.3.0",
   "title": "ED Disposition CDS — Clinical Pathways",
   "description": "Standalone peer-reviewed scoring pathways for Inpatient vs. Observation vs. Safe Discharge decision support. All thresholds and justification templates are declarative JSON for easy institutional customization.",
   "lastUpdated": "2026-12-31",
@@ -676,7 +709,153 @@
         "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient IV antibiotics, oxygen/respiratory monitoring, and hemodynamic support.",
         "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); short-term observation indicated for IV-to-PO transition, repeat oxygenation checks, or safe-discharge reassessment.",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); hemodynamically stable on room air and tolerating PO. Appropriate for outpatient antibiotic therapy with close follow-up."
-      }
+      },
+      "altScales": [
+        {
+          "id": "psi",
+          "shortLabel": "PSI / PORT",
+          "scoringSystem": "PSI / PORT (Pneumonia Severity Index)",
+          "citation": "Fine MJ, Auble TE, Yealy DM, et al. N Engl J Med. 1997;336(4):243–250. (Sex-neutral modification: uses age in years directly for all patients, omitting the original −10 female sex adjustment.)",
+          "scoreType": "psi",
+          "defaultAge": 55,
+          "scoreItems": [
+            {
+              "id": "nh",
+              "group": "Demographics",
+              "label": "Nursing home resident",
+              "pts": 10
+            },
+            {
+              "id": "neoplastic",
+              "group": "Comorbidities",
+              "label": "Neoplastic disease (active cancer)",
+              "pts": 30
+            },
+            {
+              "id": "liver",
+              "group": "Comorbidities",
+              "label": "Liver disease",
+              "pts": 20
+            },
+            {
+              "id": "chf",
+              "group": "Comorbidities",
+              "label": "Congestive heart failure",
+              "pts": 10
+            },
+            {
+              "id": "cva",
+              "group": "Comorbidities",
+              "label": "Cerebrovascular disease",
+              "pts": 10
+            },
+            {
+              "id": "renal",
+              "group": "Comorbidities",
+              "label": "Renal disease",
+              "pts": 10
+            },
+            {
+              "id": "ams",
+              "group": "Physical Exam",
+              "label": "Altered mental status",
+              "pts": 20
+            },
+            {
+              "id": "rr",
+              "group": "Physical Exam",
+              "label": "Respiratory rate ≥ 30 breaths/min",
+              "pts": 20
+            },
+            {
+              "id": "sbp",
+              "group": "Physical Exam",
+              "label": "Systolic BP < 90 mmHg",
+              "pts": 20
+            },
+            {
+              "id": "temp",
+              "group": "Physical Exam",
+              "label": "Temp < 35°C (< 95°F) or ≥ 40°C (≥ 104°F)",
+              "pts": 15
+            },
+            {
+              "id": "pulse",
+              "group": "Physical Exam",
+              "label": "Pulse ≥ 125 beats/min",
+              "pts": 10
+            },
+            {
+              "id": "ph",
+              "group": "Labs / Imaging",
+              "label": "Arterial pH < 7.35",
+              "pts": 30
+            },
+            {
+              "id": "bun",
+              "group": "Labs / Imaging",
+              "label": "BUN ≥ 30 mg/dL (urea ≥ 10.7 mmol/L)",
+              "pts": 20
+            },
+            {
+              "id": "na",
+              "group": "Labs / Imaging",
+              "label": "Sodium < 130 mEq/L",
+              "pts": 20
+            },
+            {
+              "id": "glu",
+              "group": "Labs / Imaging",
+              "label": "Glucose ≥ 250 mg/dL (≥ 13.9 mmol/L)",
+              "pts": 10
+            },
+            {
+              "id": "hct",
+              "group": "Labs / Imaging",
+              "label": "Hematocrit < 30%",
+              "pts": 10
+            },
+            {
+              "id": "pao2",
+              "group": "Labs / Imaging",
+              "label": "PaO₂ < 60 mmHg or SpO₂ < 90%",
+              "pts": 10
+            },
+            {
+              "id": "effusion",
+              "group": "Labs / Imaging",
+              "label": "Pleural effusion on imaging",
+              "pts": 10
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 70,
+              "tier": "Risk Class II (~0.6% 30-d mortality)",
+              "level": "low"
+            },
+            {
+              "min": 71,
+              "max": 90,
+              "tier": "Risk Class III (~2.8% 30-d mortality)",
+              "level": "mod"
+            },
+            {
+              "min": 91,
+              "max": 130,
+              "tier": "Risk Class IV (~8.2% 30-d mortality)",
+              "level": "high"
+            },
+            {
+              "min": 131,
+              "max": 500,
+              "tier": "Risk Class V (~29.2% 30-d mortality)",
+              "level": "high"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "acs",
@@ -829,7 +1008,148 @@
         "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient telemetry, serial cardiac biomarkers, anti-ischemic therapy, and cardiology evaluation.",
         "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation status appropriate for serial troponins, telemetry, and non-invasive ischemic testing.",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); low short-term MACE risk with reassuring ECG/troponin. Safe for ED discharge with expedited outpatient follow-up."
-      }
+      },
+      "altScales": [
+        {
+          "id": "edacs",
+          "shortLabel": "EDACS",
+          "scoringSystem": "EDACS (Emergency Department Assessment of Chest Pain Score)",
+          "citation": "Than M, Flaws D, Sanders S, et al. Emerg Med Australas. 2014;26(1):34–44. (Sex-neutral modification: omits the original +6 male sex points. Low risk per EDACS-ADP requires score < 16 + no new ECG ischemia + negative serial 0h/2h troponins.)",
+          "scoreType": "radio",
+          "scoreItems": [
+            {
+              "id": "age",
+              "label": "Age Band (years)",
+              "options": [
+                {
+                  "label": "18–45",
+                  "pts": 2
+                },
+                {
+                  "label": "46–50",
+                  "pts": 4
+                },
+                {
+                  "label": "51–55",
+                  "pts": 6
+                },
+                {
+                  "label": "56–60",
+                  "pts": 8
+                },
+                {
+                  "label": "61–65",
+                  "pts": 10
+                },
+                {
+                  "label": "66–70",
+                  "pts": 12
+                },
+                {
+                  "label": "71–75",
+                  "pts": 14
+                },
+                {
+                  "label": "76–80",
+                  "pts": 16
+                },
+                {
+                  "label": "81–85",
+                  "pts": 18
+                },
+                {
+                  "label": "≥ 86",
+                  "pts": 20
+                }
+              ]
+            },
+            {
+              "id": "cad_rf",
+              "label": "Age 18–50 with Known CAD or ≥ 3 Risk Factors",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 4
+                }
+              ]
+            },
+            {
+              "id": "diaphoresis",
+              "label": "Diaphoresis",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 3
+                }
+              ]
+            },
+            {
+              "id": "radiation",
+              "label": "Pain Radiates to Arm, Shoulder, Neck, or Jaw",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 5
+                }
+              ]
+            },
+            {
+              "id": "inspiration",
+              "label": "Pain Occurred or Worsened with Inspiration",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": -4
+                }
+              ]
+            },
+            {
+              "id": "palpation",
+              "label": "Pain Reproducible by Palpation",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": -6
+                }
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "min": -20,
+              "max": 15,
+              "tier": "Low Risk (EDACS < 16; ADP candidate if neg ECG & serial troponins)",
+              "level": "low"
+            },
+            {
+              "min": 16,
+              "max": 50,
+              "tier": "Not Low Risk (EDACS ≥ 16; serial workup / Observation or Inpatient)",
+              "level": "mod"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pe",
@@ -1119,7 +1439,162 @@
         "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient resuscitation, serial Hgb checks, IV PPI, and urgent GI endoscopy consultation.",
         "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for serial hemoglobin checks, hemodynamic monitoring, and GI disposition planning.",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); stable vitals, normal Hgb, and no high-risk bleeding stigmata. Appropriate for outpatient GI follow-up."
-      }
+      },
+      "altScales": [
+        {
+          "id": "oakland",
+          "shortLabel": "Oakland (LGIB)",
+          "scoringSystem": "Oakland Score (Lower GI Bleed)",
+          "citation": "Oakland K, Jairath V, Uberoi R, et al. Lancet Gastroenterol Hepatol. 2017;2(9):635–643; US validation JAMA Netw Open. 2020;3(7):e209630. (Sex-neutral modification: omits the original +1 male sex point.)",
+          "scoreType": "radio",
+          "scoreItems": [
+            {
+              "id": "age",
+              "label": "Age Group (years)",
+              "options": [
+                {
+                  "label": "≤ 39",
+                  "pts": 0
+                },
+                {
+                  "label": "40–69",
+                  "pts": 1
+                },
+                {
+                  "label": "≥ 70",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "prev_lgib",
+              "label": "Previous Hospital Admission with LGIB",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "dre",
+              "label": "Digital Rectal Exam (DRE) Findings",
+              "options": [
+                {
+                  "label": "No blood",
+                  "pts": 0
+                },
+                {
+                  "label": "Blood present",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "hr",
+              "label": "Heart Rate (beats/min)",
+              "options": [
+                {
+                  "label": "≤ 69",
+                  "pts": 0
+                },
+                {
+                  "label": "70–89",
+                  "pts": 1
+                },
+                {
+                  "label": "90–109",
+                  "pts": 2
+                },
+                {
+                  "label": "≥ 110",
+                  "pts": 3
+                }
+              ]
+            },
+            {
+              "id": "sbp",
+              "label": "Systolic Blood Pressure (mmHg)",
+              "options": [
+                {
+                  "label": "≥ 160",
+                  "pts": 0
+                },
+                {
+                  "label": "130–159",
+                  "pts": 2
+                },
+                {
+                  "label": "120–129",
+                  "pts": 3
+                },
+                {
+                  "label": "90–119",
+                  "pts": 4
+                },
+                {
+                  "label": "50–89",
+                  "pts": 5
+                }
+              ]
+            },
+            {
+              "id": "hb",
+              "label": "Hemoglobin Concentration (g/dL)",
+              "options": [
+                {
+                  "label": "≥ 16.0",
+                  "pts": 0
+                },
+                {
+                  "label": "13.0–15.9",
+                  "pts": 4
+                },
+                {
+                  "label": "11.0–12.9",
+                  "pts": 8
+                },
+                {
+                  "label": "9.0–10.9",
+                  "pts": 13
+                },
+                {
+                  "label": "7.0–8.9",
+                  "pts": 17
+                },
+                {
+                  "label": "3.6–6.9",
+                  "pts": 22
+                }
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 8,
+              "tier": "Very Low Risk (≤ 8; safe discharge candidate absent red flags)",
+              "level": "low"
+            },
+            {
+              "min": 9,
+              "max": 10,
+              "tier": "Low-Moderate / Borderline (9–10; US validation threshold)",
+              "level": "mod"
+            },
+            {
+              "min": 11,
+              "max": 40,
+              "tier": "Higher Risk (≥ 11; inpatient evaluation / transfusion risk)",
+              "level": "high"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pancreatitis",
@@ -1525,7 +2000,166 @@
         "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient cardiac telemetry, echocardiogram, and evaluation for arrhythmic or structural causes.",
         "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation monitoring indicated to rule out occult arrhythmia or acute secondary cause.",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); normal ECG and reassuring ED evaluation. Safe for discharge with outpatient follow-up and driving/return precautions."
-      }
+      },
+      "altScales": [
+        {
+          "id": "csrs",
+          "shortLabel": "CSRS",
+          "scoringSystem": "Canadian Syncope Risk Score (CSRS)",
+          "citation": "Thiruganasambandamoorthy V, Kwong K, Wells GA, et al. CMAJ. 2016;188(12):E289–E298; validated JAMA Intern Med. 2020;180(5):737–744.",
+          "scoreType": "radio",
+          "scoreItems": [
+            {
+              "id": "vasovagal_pred",
+              "label": "Predisposition to Vasovagal Symptoms (warm/crowded, standing, fear, pain)",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": -1
+                }
+              ]
+            },
+            {
+              "id": "heart_dx",
+              "label": "History of Heart Disease (CAD, valvular, CM, CHF, arrhythmia/device)",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "sbp",
+              "label": "Any ED Systolic BP < 90 or > 180 mmHg",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "trop",
+              "label": "Elevated Troponin (> 99th percentile)",
+              "options": [
+                {
+                  "label": "No / Normal",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "qrs_axis",
+              "label": "Abnormal QRS Axis (< −30° or > 100°)",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "qrs_dur",
+              "label": "QRS Duration > 130 ms",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "qtc",
+              "label": "QTc Interval > 480 ms",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "ed_dx",
+              "label": "Most Likely ED Physician Diagnosis (mutually exclusive)",
+              "options": [
+                {
+                  "label": "Vasovagal syncope",
+                  "pts": -2
+                },
+                {
+                  "label": "Other / undetermined",
+                  "pts": 0
+                },
+                {
+                  "label": "Cardiac syncope",
+                  "pts": 2
+                }
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "min": -5,
+              "max": -2,
+              "tier": "Very Low Risk (≤ −2; ~0.2–0.7% 30-d SAE)",
+              "level": "low"
+            },
+            {
+              "min": -1,
+              "max": 0,
+              "tier": "Low Risk (−1 to 0; ~0.7–1.9% 30-d SAE)",
+              "level": "low"
+            },
+            {
+              "min": 1,
+              "max": 3,
+              "tier": "Medium Risk (1 to 3; ~3–8% 30-d SAE)",
+              "level": "mod"
+            },
+            {
+              "min": 4,
+              "max": 5,
+              "tier": "High Risk (4 to 5; ~13–20% 30-d SAE)",
+              "level": "high"
+            },
+            {
+              "min": 6,
+              "max": 15,
+              "tier": "Very High Risk (≥ 6; ~29–51%+ 30-d SAE)",
+              "level": "high"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "etoh",
@@ -2100,6 +2734,79 @@
               "level": "high"
             }
           ]
+        },
+        {
+          "id": "pawss",
+          "shortLabel": "PAWSS",
+          "scoringSystem": "PAWSS (Prediction of Alcohol Withdrawal Severity Scale)",
+          "citation": "Maldonado JR, Sher Y, Ashouri JF, et al. Alcohol. 2014;48(4):375–390; Alcohol Alcohol. 2015;50(5):509–518. (Predicts risk of complicated AWS before peak active withdrawal; pair with CIWA-Ar, mMINDS, or BAWS for active symptoms.)",
+          "scoreType": "checkbox",
+          "scoreItems": [
+            {
+              "id": "intox_30d",
+              "label": "Recently intoxicated or drunk (within past 30 days)",
+              "pts": 1
+            },
+            {
+              "id": "rehab",
+              "label": "Previous alcohol rehabilitation / treatment",
+              "pts": 1
+            },
+            {
+              "id": "prev_aws",
+              "label": "Previous episodes of alcohol withdrawal",
+              "pts": 1
+            },
+            {
+              "id": "blackouts",
+              "label": "Previous alcohol-related blackouts",
+              "pts": 1
+            },
+            {
+              "id": "seizures",
+              "label": "Previous alcohol withdrawal seizures",
+              "pts": 1
+            },
+            {
+              "id": "dts",
+              "label": "Previous delirium tremens (DTs)",
+              "pts": 1
+            },
+            {
+              "id": "cns_dep",
+              "label": "Combined alcohol with other CNS depressants / downers (past 90 days)",
+              "pts": 1
+            },
+            {
+              "id": "other_sub",
+              "label": "Combined alcohol with any other substance of abuse (past 90 days)",
+              "pts": 1
+            },
+            {
+              "id": "bal_200",
+              "label": "Blood alcohol level (BAL) ≥ 200 mg/dL on presentation",
+              "pts": 1
+            },
+            {
+              "id": "autonomic",
+              "label": "Evidence of increased autonomic activity (HR > 120, tremor, sweats, agitation, nausea)",
+              "pts": 1
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 3,
+              "tier": "Low Risk (< 4; routine withdrawal monitoring)",
+              "level": "low"
+            },
+            {
+              "min": 4,
+              "max": 10,
+              "tier": "High Risk (≥ 4; complicated/severe AWS risk — prophylaxis indicated)",
+              "level": "high"
+            }
+          ]
         }
       ]
     },
@@ -2277,7 +2984,130 @@
         "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient parenteral antibiotics, serial wound exams, and sepsis/surgical monitoring.",
         "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for initial IV antibiotics and reassessment of erythema progression.",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); localized non-toxic SSTI suitable for oral antibiotics and 48h wound recheck."
-      }
+      },
+      "altScales": [
+        {
+          "id": "lrinec",
+          "shortLabel": "LRINEC (NSTI)",
+          "scoringSystem": "LRINEC Score (Necrotizing SSTI)",
+          "citation": "Wong CH, Khin LW, Heng KS, et al. The LRINEC (Laboratory Risk Indicator for Necrotizing Fasciitis) score. Crit Care Med. 2004;32(7):1535–1541.",
+          "scoreType": "radio",
+          "scoreItems": [
+            {
+              "id": "crp",
+              "label": "C-Reactive Protein (mg/L)",
+              "options": [
+                {
+                  "label": "< 150",
+                  "pts": 0
+                },
+                {
+                  "label": "≥ 150",
+                  "pts": 4
+                }
+              ]
+            },
+            {
+              "id": "wbc",
+              "label": "WBC Count (×10³/µL)",
+              "options": [
+                {
+                  "label": "< 15",
+                  "pts": 0
+                },
+                {
+                  "label": "15–25",
+                  "pts": 1
+                },
+                {
+                  "label": "> 25",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "hb",
+              "label": "Hemoglobin (g/dL)",
+              "options": [
+                {
+                  "label": "> 13.5",
+                  "pts": 0
+                },
+                {
+                  "label": "11.0–13.5",
+                  "pts": 1
+                },
+                {
+                  "label": "< 11.0",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "na",
+              "label": "Sodium (mmol/L)",
+              "options": [
+                {
+                  "label": "≥ 135",
+                  "pts": 0
+                },
+                {
+                  "label": "< 135",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "cr",
+              "label": "Creatinine (mg/dL)",
+              "options": [
+                {
+                  "label": "≤ 1.6",
+                  "pts": 0
+                },
+                {
+                  "label": "> 1.6",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "glu",
+              "label": "Glucose (mg/dL)",
+              "options": [
+                {
+                  "label": "≤ 180",
+                  "pts": 0
+                },
+                {
+                  "label": "> 180",
+                  "pts": 1
+                }
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 5,
+              "tier": "Low Risk (≤ 5; < 50% NSTI probability)",
+              "level": "low"
+            },
+            {
+              "min": 6,
+              "max": 7,
+              "tier": "Intermediate Risk (6–7; 50–75% NSTI probability — surgical eval / Obs-Inp)",
+              "level": "mod"
+            },
+            {
+              "min": 8,
+              "max": 13,
+              "tier": "High Risk (≥ 8; > 75% NSTI probability — immediate surgical / Inpatient escalation)",
+              "level": "high"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "copd",
@@ -2360,7 +3190,112 @@
         "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient bronchodilators, systemic steroids, oxygen/ventilation monitoring, and serial blood gases.",
         "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation warranted for repeated nebulizer therapy, steroid response, and hypoxia reassessment.",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); improved work of breathing and baseline SpO₂. Safe for discharge with oral steroid burst and inhaler plan."
-      }
+      },
+      "altScales": [
+        {
+          "id": "decaf",
+          "shortLabel": "DECAF (COPD)",
+          "scoringSystem": "DECAF Score (Acute COPD Exacerbation)",
+          "citation": "Steer J, Gibson J, Bourke SC. Thorax. 2012;67(11):970–976.",
+          "scoreType": "radio",
+          "scoreItems": [
+            {
+              "id": "dyspnea",
+              "label": "D — Dyspnea (Extended MRCD Score)",
+              "options": [
+                {
+                  "label": "eMRCD 1–4 (leaves house / dresses unassisted)",
+                  "pts": 0
+                },
+                {
+                  "label": "eMRCD 5a (housebound; independent washing/dressing)",
+                  "pts": 1
+                },
+                {
+                  "label": "eMRCD 5b (housebound; needs help washing/dressing)",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "eos",
+              "label": "E — Eosinopenia (< 0.05 × 10⁹/L)",
+              "options": [
+                {
+                  "label": "No (≥ 0.05)",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes (< 0.05)",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "consol",
+              "label": "C — Consolidation on Chest Imaging",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "acidemia",
+              "label": "A — Acidemia (pH < 7.30)",
+              "options": [
+                {
+                  "label": "No (pH ≥ 7.30)",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes (pH < 7.30)",
+                  "pts": 1
+                }
+              ]
+            },
+            {
+              "id": "afib",
+              "label": "F — Atrial Fibrillation (paroxysmal or permanent)",
+              "options": [
+                {
+                  "label": "No",
+                  "pts": 0
+                },
+                {
+                  "label": "Yes",
+                  "pts": 1
+                }
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 1,
+              "tier": "Low Risk (0–1; hospital-at-home / discharge candidate)",
+              "level": "low"
+            },
+            {
+              "min": 2,
+              "max": 2,
+              "tier": "Intermediate Risk (2; observation / inpatient eval)",
+              "level": "mod"
+            },
+            {
+              "min": 3,
+              "max": 6,
+              "tier": "High Risk (3–6; inpatient admission / high mortality)",
+              "level": "high"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "aki",
@@ -2451,6 +3386,1169 @@
       }
     },
     {
+      "id": "rhabdo",
+      "name": "Rhabdomyolysis",
+      "short": "Rhabdomyolysis",
+      "category": "Renal / Metabolic",
+      "scoringSystem": "McMahon Score (Sex-Neutral)",
+      "citation": "McMahon GM, Zeng X, Waikar SS. A risk prediction score for kidney failure or mortality in rhabdomyolysis. JAMA Intern Med. 2013;173(19):1821–1827. (Sex-neutral modification: omits the original +1 female sex point.)",
+      "scoreType": "radio",
+      "scoreItems": [
+        {
+          "id": "age",
+          "label": "Age (years) — auto-syncs from Universal Age",
+          "options": [
+            {
+              "label": "≤ 50",
+              "pts": 0
+            },
+            {
+              "label": "51–70",
+              "pts": 1.5
+            },
+            {
+              "label": "71–80",
+              "pts": 2.5
+            },
+            {
+              "label": "> 80",
+              "pts": 3
+            }
+          ]
+        },
+        {
+          "id": "cr",
+          "label": "Initial Serum Creatinine (mg/dL)",
+          "options": [
+            {
+              "label": "< 1.4",
+              "pts": 0
+            },
+            {
+              "label": "1.4–2.2",
+              "pts": 1.5
+            },
+            {
+              "label": "> 2.2",
+              "pts": 3
+            }
+          ]
+        },
+        {
+          "id": "ca",
+          "label": "Initial Serum Calcium < 7.5 mg/dL",
+          "options": [
+            {
+              "label": "No (≥ 7.5 mg/dL)",
+              "pts": 0
+            },
+            {
+              "label": "Yes (< 7.5 mg/dL)",
+              "pts": 2
+            }
+          ]
+        },
+        {
+          "id": "cpk",
+          "label": "Initial CPK > 40,000 U/L",
+          "options": [
+            {
+              "label": "No (≤ 40,000 U/L)",
+              "pts": 0
+            },
+            {
+              "label": "Yes (> 40,000 U/L)",
+              "pts": 2
+            }
+          ]
+        },
+        {
+          "id": "origin",
+          "label": "Origin: seizures, syncope, exercise, statins, or myositis?",
+          "options": [
+            {
+              "label": "Yes (lower-risk origin)",
+              "pts": 0
+            },
+            {
+              "label": "No (other / higher-risk origin)",
+              "pts": 3
+            }
+          ]
+        },
+        {
+          "id": "phos",
+          "label": "Initial Serum Phosphate (mg/dL)",
+          "options": [
+            {
+              "label": "< 4.0",
+              "pts": 0
+            },
+            {
+              "label": "4.0–5.4",
+              "pts": 1.5
+            },
+            {
+              "label": "> 5.4",
+              "pts": 3
+            }
+          ]
+        },
+        {
+          "id": "bicarb",
+          "label": "Initial Serum Bicarbonate < 19 mEq/L",
+          "options": [
+            {
+              "label": "No (≥ 19 mEq/L)",
+              "pts": 0
+            },
+            {
+              "label": "Yes (< 19 mEq/L)",
+              "pts": 2
+            }
+          ]
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 5.5,
+          "tier": "Low Risk (< 6; Discharge candidate absent red flags)",
+          "level": "low"
+        },
+        {
+          "min": 6,
+          "max": 9.5,
+          "tier": "High Risk (6–9.5; Observation / Inpatient renal protection)",
+          "level": "mod"
+        },
+        {
+          "min": 10,
+          "max": 25,
+          "tier": "Very High Risk (≥ 10; Inpatient / RRT & mortality risk)",
+          "level": "high"
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "aki_oliguria",
+          "label": "AKI, anuria, or oliguria (< 0.5 mL/kg/hr)",
+          "sev": "inp"
+        },
+        {
+          "id": "hyperk",
+          "label": "Hyperkalemia (K+ > 5.5 mEq/L or ECG changes)",
+          "sev": "inp"
+        },
+        {
+          "id": "acidosis",
+          "label": "Refractory metabolic acidosis",
+          "sev": "inp"
+        },
+        {
+          "id": "compartment",
+          "label": "Suspected compartment syndrome",
+          "sev": "inp"
+        },
+        {
+          "id": "instab",
+          "label": "Hemodynamic instability / hypotension",
+          "sev": "inp"
+        },
+        {
+          "id": "iv_fluids",
+          "label": "Inability to tolerate PO hydration / requires ongoing IV fluids",
+          "sev": "obs"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient IV fluid resuscitation, serial CPK/renal/electrolyte monitoring, and nephrology/surgical vigilance. (Sex-neutral modification: omits original +1 female sex point.)",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for IV fluid resuscitation, urine output tracking, and trend of CPK/creatinine/electrolytes. (Sex-neutral modification: omits original +1 female sex point.)",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); low-risk rhabdomyolysis candidate for oral hydration and close outpatient renal/CPK recheck absent red flags. (Sex-neutral modification: omits original +1 female sex point.)"
+      }
+    },
+    {
+      "id": "sepsis",
+      "name": "Sepsis / Suspected Serious Infection",
+      "short": "Sepsis",
+      "category": "Infectious Disease",
+      "scoringSystem": "qSOFA",
+      "citation": "Seymour CW, Liu VX, Iwashyna TJ, et al. Assessment of Clinical Criteria for Sepsis (Sepsis-3). JAMA. 2016;315(8):762–774.",
+      "scoreType": "checkbox",
+      "scoreItems": [
+        {
+          "id": "rr",
+          "label": "Respiratory rate ≥ 22 breaths/min",
+          "pts": 1
+        },
+        {
+          "id": "ams",
+          "label": "Altered mentation (GCS < 15 / acute confusion)",
+          "pts": 1
+        },
+        {
+          "id": "sbp",
+          "label": "Systolic blood pressure ≤ 100 mmHg",
+          "pts": 1
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 1,
+          "tier": "Lower Risk (qSOFA 0–1; continue clinical sepsis screening)",
+          "level": "low"
+        },
+        {
+          "min": 2,
+          "max": 3,
+          "tier": "High Risk (qSOFA ≥ 2; high mortality / inpatient sepsis care)",
+          "level": "high"
+        }
+      ],
+      "altScales": [
+        {
+          "id": "sirs",
+          "shortLabel": "SIRS",
+          "scoringSystem": "SIRS Criteria",
+          "citation": "Bone RC, Balk RA, Cerra FB, et al. Definitions for sepsis and organ failure. Chest. 1992;101(6):1644–1655.",
+          "scoreType": "checkbox",
+          "scoreItems": [
+            {
+              "id": "temp",
+              "label": "Temperature > 38.0°C (100.4°F) or < 36.0°C (96.8°F)",
+              "pts": 1
+            },
+            {
+              "id": "hr",
+              "label": "Heart rate > 90 beats/min",
+              "pts": 1
+            },
+            {
+              "id": "rr",
+              "label": "Respiratory rate > 20 breaths/min or PaCO₂ < 32 mmHg",
+              "pts": 1
+            },
+            {
+              "id": "wbc",
+              "label": "WBC > 12,000/µL, < 4,000/µL, or > 10% immature bands",
+              "pts": 1
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 1,
+              "tier": "Non-SIRS (0–1; low inflammatory criteria)",
+              "level": "low"
+            },
+            {
+              "min": 2,
+              "max": 2,
+              "tier": "SIRS Positive (2; evaluate infection source & lactate)",
+              "level": "mod"
+            },
+            {
+              "min": 3,
+              "max": 4,
+              "tier": "Prominent SIRS (≥ 3; inpatient sepsis workup)",
+              "level": "high"
+            }
+          ]
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "lac_2",
+          "label": "Lactate ≥ 2.0 mmol/L (2.0–3.9, repeat & reassess)",
+          "sev": "obs"
+        },
+        {
+          "id": "lac_4",
+          "label": "Lactate ≥ 4.0 mmol/L",
+          "sev": "inp"
+        },
+        {
+          "id": "shock",
+          "label": "Septic shock / vasopressor requirement",
+          "sev": "inp"
+        },
+        {
+          "id": "organ_dysf",
+          "label": "Acute organ dysfunction (AKI, hypoxia, coagulopathy, bilirubin)",
+          "sev": "inp"
+        },
+        {
+          "id": "source_ctrl",
+          "label": "Suspected bacteremia, endocarditis, meningitis, or source control needed",
+          "sev": "inp"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient IV broad-spectrum antibiotics, hemodynamic/lactate resuscitation, and end-organ monitoring.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for IV antimicrobials, repeat lactate/vitals, and clinical reassessment for occult sepsis.",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); no acute organ dysfunction or shock criteria, suitable for targeted outpatient therapy with strict return precautions."
+      }
+    },
+    {
+      "id": "tia",
+      "name": "Stroke / TIA",
+      "short": "Stroke / TIA",
+      "category": "Neurologic",
+      "scoringSystem": "ABCD2 Score",
+      "citation": "Johnston SC, Rothwell PM, Nguyen-Huynh MN, et al. Validation and refinement of scores to predict very early stroke risk after TIA. Lancet. 2007;369(9558):283–292.",
+      "scoreType": "radio",
+      "scoreItems": [
+        {
+          "id": "age",
+          "label": "Age ≥ 60 years — auto-syncs from Universal Age",
+          "options": [
+            {
+              "label": "< 60 years",
+              "pts": 0
+            },
+            {
+              "label": "≥ 60 years",
+              "pts": 1
+            }
+          ]
+        },
+        {
+          "id": "bp",
+          "label": "Initial Blood Pressure ≥ 140/90 mmHg",
+          "options": [
+            {
+              "label": "No (< 140/90)",
+              "pts": 0
+            },
+            {
+              "label": "Yes (≥ 140/90)",
+              "pts": 1
+            }
+          ]
+        },
+        {
+          "id": "clin",
+          "label": "Clinical Features of TIA",
+          "options": [
+            {
+              "label": "Other symptoms",
+              "pts": 0
+            },
+            {
+              "label": "Speech impairment without weakness",
+              "pts": 1
+            },
+            {
+              "label": "Unilateral weakness",
+              "pts": 2
+            }
+          ]
+        },
+        {
+          "id": "dur",
+          "label": "Symptom Duration",
+          "options": [
+            {
+              "label": "< 10 minutes",
+              "pts": 0
+            },
+            {
+              "label": "10–59 minutes",
+              "pts": 1
+            },
+            {
+              "label": "≥ 60 minutes",
+              "pts": 2
+            }
+          ]
+        },
+        {
+          "id": "dm",
+          "label": "Diabetes Mellitus",
+          "options": [
+            {
+              "label": "No",
+              "pts": 0
+            },
+            {
+              "label": "Yes",
+              "pts": 1
+            }
+          ]
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 3,
+          "tier": "Low Risk (0–3; 2-d stroke risk ~1%)",
+          "level": "low"
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "tier": "Moderate Risk (4–5; 2-d stroke risk ~4.1% — Obs / rapid workup)",
+          "level": "mod"
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "tier": "High Risk (6–7; 2-d stroke risk ~8.1% — Inpatient)",
+          "level": "high"
+        }
+      ],
+      "altScales": [
+        {
+          "id": "nihss",
+          "shortLabel": "NIHSS",
+          "scoringSystem": "NIH Stroke Scale (NIHSS)",
+          "citation": "Brott T, Adams HP Jr, Olinger CP, et al. Measurements of acute cerebral infarction: a clinical examination scale. Stroke. 1989;20(7):864–870; Lyden P et al. Stroke. 1994;25(11):2220–2226.",
+          "scoreType": "radio",
+          "scoreItems": [
+            {
+              "id": "loc",
+              "label": "1a. Level of Consciousness",
+              "options": [
+                {
+                  "label": "Alert",
+                  "pts": 0
+                },
+                {
+                  "label": "Drowsy",
+                  "pts": 1
+                },
+                {
+                  "label": "Obtunded",
+                  "pts": 2
+                },
+                {
+                  "label": "Unresponsive",
+                  "pts": 3
+                }
+              ]
+            },
+            {
+              "id": "loc_q",
+              "label": "1b. LOC Questions (month & age)",
+              "options": [
+                {
+                  "label": "Both correct",
+                  "pts": 0
+                },
+                {
+                  "label": "One correct",
+                  "pts": 1
+                },
+                {
+                  "label": "Neither correct",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "loc_c",
+              "label": "1c. LOC Commands (eyes & grip)",
+              "options": [
+                {
+                  "label": "Both correct",
+                  "pts": 0
+                },
+                {
+                  "label": "One correct",
+                  "pts": 1
+                },
+                {
+                  "label": "Neither correct",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "gaze",
+              "label": "2. Best Gaze",
+              "options": [
+                {
+                  "label": "Normal",
+                  "pts": 0
+                },
+                {
+                  "label": "Partial gaze palsy",
+                  "pts": 1
+                },
+                {
+                  "label": "Forced deviation",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "visual",
+              "label": "3. Visual Fields",
+              "options": [
+                {
+                  "label": "No visual loss",
+                  "pts": 0
+                },
+                {
+                  "label": "Partial hemianopia",
+                  "pts": 1
+                },
+                {
+                  "label": "Complete hemianopia",
+                  "pts": 2
+                },
+                {
+                  "label": "Bilateral hemianopia",
+                  "pts": 3
+                }
+              ]
+            },
+            {
+              "id": "facial",
+              "label": "4. Facial Palsy",
+              "options": [
+                {
+                  "label": "Normal",
+                  "pts": 0
+                },
+                {
+                  "label": "Minor paralysis",
+                  "pts": 1
+                },
+                {
+                  "label": "Partial paralysis",
+                  "pts": 2
+                },
+                {
+                  "label": "Complete paralysis",
+                  "pts": 3
+                }
+              ]
+            },
+            {
+              "id": "arm_l",
+              "label": "5a. Motor Arm — Left",
+              "options": [
+                {
+                  "label": "No drift",
+                  "pts": 0
+                },
+                {
+                  "label": "Drift",
+                  "pts": 1
+                },
+                {
+                  "label": "Some effort vs gravity",
+                  "pts": 2
+                },
+                {
+                  "label": "No effort vs gravity",
+                  "pts": 3
+                },
+                {
+                  "label": "No movement",
+                  "pts": 4
+                }
+              ]
+            },
+            {
+              "id": "arm_r",
+              "label": "5b. Motor Arm — Right",
+              "options": [
+                {
+                  "label": "No drift",
+                  "pts": 0
+                },
+                {
+                  "label": "Drift",
+                  "pts": 1
+                },
+                {
+                  "label": "Some effort vs gravity",
+                  "pts": 2
+                },
+                {
+                  "label": "No effort vs gravity",
+                  "pts": 3
+                },
+                {
+                  "label": "No movement",
+                  "pts": 4
+                }
+              ]
+            },
+            {
+              "id": "leg_l",
+              "label": "6a. Motor Leg — Left",
+              "options": [
+                {
+                  "label": "No drift",
+                  "pts": 0
+                },
+                {
+                  "label": "Drift",
+                  "pts": 1
+                },
+                {
+                  "label": "Some effort vs gravity",
+                  "pts": 2
+                },
+                {
+                  "label": "No effort vs gravity",
+                  "pts": 3
+                },
+                {
+                  "label": "No movement",
+                  "pts": 4
+                }
+              ]
+            },
+            {
+              "id": "leg_r",
+              "label": "6b. Motor Leg — Right",
+              "options": [
+                {
+                  "label": "No drift",
+                  "pts": 0
+                },
+                {
+                  "label": "Drift",
+                  "pts": 1
+                },
+                {
+                  "label": "Some effort vs gravity",
+                  "pts": 2
+                },
+                {
+                  "label": "No effort vs gravity",
+                  "pts": 3
+                },
+                {
+                  "label": "No movement",
+                  "pts": 4
+                }
+              ]
+            },
+            {
+              "id": "ataxia",
+              "label": "7. Limb Ataxia",
+              "options": [
+                {
+                  "label": "Absent",
+                  "pts": 0
+                },
+                {
+                  "label": "One limb",
+                  "pts": 1
+                },
+                {
+                  "label": "Two limbs",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "sensory",
+              "label": "8. Sensory",
+              "options": [
+                {
+                  "label": "Normal",
+                  "pts": 0
+                },
+                {
+                  "label": "Mild–moderate loss",
+                  "pts": 1
+                },
+                {
+                  "label": "Severe/total loss",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "lang",
+              "label": "9. Best Language",
+              "options": [
+                {
+                  "label": "No aphasia",
+                  "pts": 0
+                },
+                {
+                  "label": "Mild–moderate aphasia",
+                  "pts": 1
+                },
+                {
+                  "label": "Severe aphasia",
+                  "pts": 2
+                },
+                {
+                  "label": "Mute / global",
+                  "pts": 3
+                }
+              ]
+            },
+            {
+              "id": "dysarthria",
+              "label": "10. Dysarthria",
+              "options": [
+                {
+                  "label": "Normal",
+                  "pts": 0
+                },
+                {
+                  "label": "Mild–moderate",
+                  "pts": 1
+                },
+                {
+                  "label": "Severe / unintelligible",
+                  "pts": 2
+                }
+              ]
+            },
+            {
+              "id": "neglect",
+              "label": "11. Extinction / Inattention (Neglect)",
+              "options": [
+                {
+                  "label": "No abnormality",
+                  "pts": 0
+                },
+                {
+                  "label": "One modality",
+                  "pts": 1
+                },
+                {
+                  "label": "Profound / >1 modality",
+                  "pts": 2
+                }
+              ]
+            }
+          ],
+          "thresholds": [
+            {
+              "min": 0,
+              "max": 0,
+              "tier": "No Stroke Symptoms (NIHSS 0)",
+              "level": "low"
+            },
+            {
+              "min": 1,
+              "max": 4,
+              "tier": "Minor Stroke (NIHSS 1–4; Obs / Inpatient neuro workup)",
+              "level": "mod"
+            },
+            {
+              "min": 5,
+              "max": 42,
+              "tier": "Moderate–Severe Stroke (NIHSS ≥ 5; Inpatient / Stroke Unit)",
+              "level": "high"
+            }
+          ]
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "persist_def",
+          "label": "Persistent or fluctuating neurologic deficit",
+          "sev": "inp"
+        },
+        {
+          "id": "crescendo",
+          "label": "Crescendo TIA (recurrent episodes)",
+          "sev": "inp"
+        },
+        {
+          "id": "lvo_carotid",
+          "label": "Large vessel occlusion / symptomatic carotid stenosis",
+          "sev": "inp"
+        },
+        {
+          "id": "afib_cardio",
+          "label": "New AFib or high-risk cardioembolic source",
+          "sev": "inp"
+        },
+        {
+          "id": "thrombo",
+          "label": "Thrombolytic / thrombectomy candidate",
+          "sev": "inp"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient stroke unit monitoring, neurovascular imaging/MRI, secondary prevention, and neurology consultation.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for rapid TIA workup (MRI/DWI, vessel imaging, telemetry, echo) and antiplatelet optimization.",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); resolved low-risk TIA with normal urgent workup, suitable for rapid outpatient neurology clinic follow-up and secondary prevention."
+      }
+    },
+    {
+      "id": "afib",
+      "name": "Atrial Fibrillation / RVR",
+      "short": "AFib / RVR",
+      "category": "Cardiovascular",
+      "scoringSystem": "CHA2DS2-VA Score (ESC 2024)",
+      "citation": "Van Gelder IC, Rienstra M, Bunting KV, et al. 2024 ESC Guidelines for the management of atrial fibrillation. Eur Heart J. 2024;45(36):3314–3414. (Sex-neutral by design: omits the historical female sex category point.)",
+      "scoreType": "radio",
+      "scoreItems": [
+        {
+          "id": "chf",
+          "label": "Congestive Heart Failure / LV Dysfunction",
+          "options": [
+            {
+              "label": "No",
+              "pts": 0
+            },
+            {
+              "label": "Yes",
+              "pts": 1
+            }
+          ]
+        },
+        {
+          "id": "htn",
+          "label": "Hypertension",
+          "options": [
+            {
+              "label": "No",
+              "pts": 0
+            },
+            {
+              "label": "Yes",
+              "pts": 1
+            }
+          ]
+        },
+        {
+          "id": "age",
+          "label": "Age (years) — auto-syncs from Universal Age",
+          "options": [
+            {
+              "label": "< 65",
+              "pts": 0
+            },
+            {
+              "label": "65–74",
+              "pts": 1
+            },
+            {
+              "label": "≥ 75",
+              "pts": 2
+            }
+          ]
+        },
+        {
+          "id": "dm",
+          "label": "Diabetes Mellitus",
+          "options": [
+            {
+              "label": "No",
+              "pts": 0
+            },
+            {
+              "label": "Yes",
+              "pts": 1
+            }
+          ]
+        },
+        {
+          "id": "stroke",
+          "label": "Prior Stroke / TIA / Arterial Thromboembolism",
+          "options": [
+            {
+              "label": "No",
+              "pts": 0
+            },
+            {
+              "label": "Yes",
+              "pts": 2
+            }
+          ]
+        },
+        {
+          "id": "vasc",
+          "label": "Vascular Disease (prior MI, PAD, aortic plaque)",
+          "options": [
+            {
+              "label": "No",
+              "pts": 0
+            },
+            {
+              "label": "Yes",
+              "pts": 1
+            }
+          ]
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 0,
+          "tier": "Low Stroke Risk (0; OAC generally not indicated)",
+          "level": "low"
+        },
+        {
+          "min": 1,
+          "max": 1,
+          "tier": "Intermediate Stroke Risk (1; consider OAC — ESC Class IIa)",
+          "level": "low"
+        },
+        {
+          "min": 2,
+          "max": 8,
+          "tier": "Elevated Stroke Risk (≥ 2; OAC recommended — ESC Class I)",
+          "level": "mod"
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "instab",
+          "label": "Hemodynamic instability / hypotension",
+          "sev": "inp"
+        },
+        {
+          "id": "refractory_rvr",
+          "label": "Refractory RVR (HR > 110–120 despite ED rate control)",
+          "sev": "inp"
+        },
+        {
+          "id": "ischemia_hf",
+          "label": "Acute ischemia, troponin elevation, or decompensated HF",
+          "sev": "inp"
+        },
+        {
+          "id": "syncope",
+          "label": "Syncope",
+          "sev": "inp"
+        },
+        {
+          "id": "major_bleed",
+          "label": "Major bleeding or inability to anticoagulate safely",
+          "sev": "inp"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient telemetry, IV rate/rhythm control, evaluation for acute precipitants, and anticoagulation management.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for telemetry, transition to oral rate control, precipitant rule-out, and anticoagulation initiation/education.",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); stable rate-controlled AFib without acute ischemia or decompensation, appropriate for outpatient cardiology follow-up."
+      }
+    },
+    {
+      "id": "thyroid",
+      "name": "Thyroid Storm / Thyrotoxicosis",
+      "short": "Thyroid Storm",
+      "category": "Endocrine",
+      "scoringSystem": "Burch-Wartofsky Point Scale (BWPS)",
+      "citation": "Burch HB, Wartofsky L. Life-threatening thyrotoxicosis. Thyroid storm. Endocrinol Metab Clin North Am. 1993;22(2):263–277.",
+      "scoreType": "radio",
+      "scoreItems": [
+        {
+          "id": "temp",
+          "label": "Temperature °F (°C)",
+          "options": [
+            {
+              "label": "< 99.0 (< 37.2)",
+              "pts": 0
+            },
+            {
+              "label": "99.0–99.9 (37.2–37.7)",
+              "pts": 5
+            },
+            {
+              "label": "100.0–100.9 (37.8–38.3)",
+              "pts": 10
+            },
+            {
+              "label": "101.0–101.9 (38.4–38.8)",
+              "pts": 15
+            },
+            {
+              "label": "102.0–102.9 (38.9–39.4)",
+              "pts": 20
+            },
+            {
+              "label": "103.0–103.9 (39.5–39.9)",
+              "pts": 25
+            },
+            {
+              "label": "≥ 104.0 (≥ 40.0)",
+              "pts": 30
+            }
+          ]
+        },
+        {
+          "id": "cns",
+          "label": "Central Nervous System Effects",
+          "options": [
+            {
+              "label": "Absent",
+              "pts": 0
+            },
+            {
+              "label": "Mild (agitation)",
+              "pts": 10
+            },
+            {
+              "label": "Moderate (delirium, psychosis, extreme lethargy)",
+              "pts": 20
+            },
+            {
+              "label": "Severe (seizures, coma)",
+              "pts": 30
+            }
+          ]
+        },
+        {
+          "id": "gi",
+          "label": "GI-Hepatic Dysfunction",
+          "options": [
+            {
+              "label": "Absent",
+              "pts": 0
+            },
+            {
+              "label": "Moderate (diarrhea, N/V, abdominal pain)",
+              "pts": 10
+            },
+            {
+              "label": "Severe (unexplained jaundice)",
+              "pts": 20
+            }
+          ]
+        },
+        {
+          "id": "hr",
+          "label": "Heart Rate (beats/min)",
+          "options": [
+            {
+              "label": "< 90",
+              "pts": 0
+            },
+            {
+              "label": "90–109",
+              "pts": 5
+            },
+            {
+              "label": "110–119",
+              "pts": 10
+            },
+            {
+              "label": "120–129",
+              "pts": 15
+            },
+            {
+              "label": "130–139",
+              "pts": 20
+            },
+            {
+              "label": "≥ 140",
+              "pts": 25
+            }
+          ]
+        },
+        {
+          "id": "chf",
+          "label": "Congestive Heart Failure",
+          "options": [
+            {
+              "label": "Absent",
+              "pts": 0
+            },
+            {
+              "label": "Mild (pedal edema)",
+              "pts": 5
+            },
+            {
+              "label": "Moderate (bibasilar rales)",
+              "pts": 10
+            },
+            {
+              "label": "Severe (pulmonary edema)",
+              "pts": 15
+            }
+          ]
+        },
+        {
+          "id": "afib",
+          "label": "Atrial Fibrillation",
+          "options": [
+            {
+              "label": "Absent",
+              "pts": 0
+            },
+            {
+              "label": "Present",
+              "pts": 10
+            }
+          ]
+        },
+        {
+          "id": "precip",
+          "label": "Precipitant History (infection, surgery, DKA, trauma, meds)",
+          "options": [
+            {
+              "label": "Negative",
+              "pts": 0
+            },
+            {
+              "label": "Positive",
+              "pts": 10
+            }
+          ]
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 24,
+          "tier": "Unlikely Thyroid Storm (< 25)",
+          "level": "low"
+        },
+        {
+          "min": 25,
+          "max": 44,
+          "tier": "Impending Thyroid Storm (25–44; Obs / Inpatient)",
+          "level": "mod"
+        },
+        {
+          "min": 45,
+          "max": 140,
+          "tier": "Highly Suggestive of Thyroid Storm (≥ 45; Inpatient / ICU)",
+          "level": "high"
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "cns_crit",
+          "label": "Delirium, seizures, coma, or airway compromise",
+          "sev": "inp"
+        },
+        {
+          "id": "shock_hf",
+          "label": "Hemodynamic instability, cardiogenic shock, or pulmonary edema",
+          "sev": "inp"
+        },
+        {
+          "id": "hyperpyrexia",
+          "label": "Refractory tachyarrhythmia or hyperpyrexia ≥ 40.0°C",
+          "sev": "inp"
+        },
+        {
+          "id": "jaundice",
+          "label": "Unexplained jaundice / acute liver injury",
+          "sev": "inp"
+        },
+        {
+          "id": "precip_inab",
+          "label": "Acute precipitating illness (sepsis/DKA) or unable to tolerate PO antithyroids",
+          "sev": "inp"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient/ICU multimodal therapy (thionamides, beta-blockade, iodine, steroids, cooling) and continuous hemodynamic monitoring.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation/inpatient monitoring indicated for serial vitals/telemetry, symptom control, endocrinology input, and antithyroid initiation.",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); uncomplicated mild thyrotoxicosis without systemic decompensation, suitable for close outpatient endocrine follow-up."
+      }
+    },
+    {
       "id": "general",
       "name": "General / Other Diagnosis",
       "short": "General / Other",
@@ -2533,7 +4631,125 @@
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); stable for outpatient management with clear return precautions."
       }
     }
-  ]
+  ],
+  "universalBaseline": {
+    "patientAge": {
+      "sexNeutral": true,
+      "syncedFields": [
+        {
+          "dxId": "cap",
+          "scaleId": "primary",
+          "itemId": "a",
+          "rule": "age >= 65"
+        },
+        {
+          "dxId": "cap",
+          "scaleId": "psi",
+          "itemId": "age",
+          "rule": "exact_age_years"
+        },
+        {
+          "dxId": "acs",
+          "scaleId": "primary",
+          "itemId": "a",
+          "rule": "lt45:0|45to64:1|ge65:2"
+        },
+        {
+          "dxId": "pe",
+          "scaleId": "primary",
+          "itemId": "age",
+          "rule": "age > 80"
+        },
+        {
+          "dxId": "pancreatitis",
+          "scaleId": "primary",
+          "itemId": "a",
+          "rule": "age > 60"
+        },
+        {
+          "dxId": "acs",
+          "scaleId": "edacs",
+          "itemId": "age",
+          "rule": "edacs_age_bands"
+        },
+        {
+          "dxId": "ugib",
+          "scaleId": "oakland",
+          "itemId": "age",
+          "rule": "le39:0|40to69:1|ge70:2"
+        },
+        {
+          "dxId": "rhabdo",
+          "scaleId": "primary",
+          "itemId": "age",
+          "rule": "le50:0|51to70:1.5|71to80:2.5|gt80:3"
+        },
+        {
+          "dxId": "tia",
+          "scaleId": "primary",
+          "itemId": "age",
+          "rule": "age >= 60"
+        },
+        {
+          "dxId": "afib",
+          "scaleId": "primary",
+          "itemId": "age",
+          "rule": "lt65:0|65to74:1|ge75:2"
+        }
+      ]
+    },
+    "clinicalFrailtyScale": {
+      "version": "CFS v2.0",
+      "citation": "Rockwood K et al. CMAJ. 2005;173(5):489–495; Pulok MH et al. Age Ageing. 2020;49(6):1071–1079; Rockwood K & Theou O. Can Geriatr J. 2020;23(3):210–215.",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Very Fit",
+          "desc": "Active, energetic baseline; regularly exercises."
+        },
+        {
+          "score": 2,
+          "label": "Well",
+          "desc": "No active disease symptoms; occasionally active."
+        },
+        {
+          "score": 3,
+          "label": "Managing Well",
+          "desc": "Chronic conditions controlled; routine walking only."
+        },
+        {
+          "score": 4,
+          "label": "Living with Very Mild Frailty",
+          "desc": "Independent, but symptoms slow activities."
+        },
+        {
+          "score": 5,
+          "label": "Living with Mild Frailty",
+          "desc": "Needs help with complex IADLs (meds, shopping, finances)."
+        },
+        {
+          "score": 6,
+          "label": "Living with Moderate Frailty",
+          "desc": "Needs help outside, with housework, stairs, or bathing."
+        },
+        {
+          "score": 7,
+          "label": "Living with Severe Frailty",
+          "desc": "Fully dependent for personal care; clinically stable."
+        },
+        {
+          "score": 8,
+          "label": "Living with Very Severe Frailty",
+          "desc": "Fully dependent; limited reserve to recover from minor illness."
+        },
+        {
+          "score": 9,
+          "label": "Terminally Ill",
+          "desc": "Approaching end of life (< 6 mo life expectancy)."
+        }
+      ]
+    }
+  }
 }
   </script>
 
@@ -2553,7 +4769,122 @@
       { id: 'substance', label: 'Active substance use risk', detail: 'High risk of relapse/overdose or impaired self-monitoring' }
     ];
 
-    let DIAGNOSES = [];
+    const CFS_LEVELS = [
+      { score: 1, label: 'Very Fit', desc: 'Active, energetic baseline; regularly exercises.' },
+      { score: 2, label: 'Well', desc: 'No active disease symptoms; occasionally active.' },
+      { score: 3, label: 'Managing Well', desc: 'Chronic conditions controlled; routine walking only.' },
+      { score: 4, label: 'Living with Very Mild Frailty', desc: 'Independent, but symptoms slow activities.' },
+      { score: 5, label: 'Living with Mild Frailty', desc: 'Needs help with complex IADLs (meds, shopping, finances).' },
+      { score: 6, label: 'Living with Moderate Frailty', desc: 'Needs help outside, with housework, stairs, or bathing.' },
+      { score: 7, label: 'Living with Severe Frailty', desc: 'Fully dependent for personal care; clinically stable.' },
+      { score: 8, label: 'Living with Very Severe Frailty', desc: 'Fully dependent; limited reserve to recover from minor illness.' },
+      { score: 9, label: 'Terminally Ill', desc: 'Approaching end of life (< 6 mo life expectancy).' }
+    ];
+
+    function renderCfsSelector() {
+      const container = document.getElementById('cfs-selector');
+      if (!container) return;
+      const cur = state.cfsScore;
+      const pill = document.getElementById('cfs-status-pill');
+      const desc = document.getElementById('cfs-desc');
+
+      const btns = [
+        `<button type="button" onclick="setCfsScore(null)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${cur === null ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">Not assessed</button>`
+      ];
+      CFS_LEVELS.forEach(lvl => {
+        const active = cur === lvl.score;
+        const activeCls = lvl.score >= 7
+          ? 'bg-rose-700 text-white border-rose-700'
+          : lvl.score >= 5
+            ? 'bg-amber-600 text-white border-amber-600'
+            : 'bg-brand-700 text-white border-brand-700';
+        btns.push(`<button type="button" onclick="setCfsScore(${lvl.score})" title="${lvl.label}: ${lvl.desc}" class="w-8 py-1 rounded-lg text-xs font-bold border transition-all ${active ? activeCls : 'bg-white text-slate-700 border-slate-300 hover:border-brand-400 hover:bg-brand-50'}">${lvl.score}</button>`);
+      });
+      container.innerHTML = btns.join('');
+
+      if (cur === null) {
+        pill.textContent = 'Not assessed';
+        pill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        desc.textContent = "Select the patient's usual baseline (2 weeks pre-illness) or leave unset. Ref: Rockwood et al., CMAJ 2005; v2.0 2020.";
+      } else {
+        const meta = CFS_LEVELS.find(l => l.score === cur);
+        pill.textContent = `CFS ${cur}: ${meta.label}`;
+        pill.className = cur >= 7
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'
+          : cur >= 5
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        desc.textContent = `CFS ${cur} — ${meta.label}: ${meta.desc}`;
+      }
+    }
+
+    function setCfsScore(val) {
+      state.cfsScore = val;
+      renderCfsSelector();
+      recalculate();
+    }
+
+    function handleUniversalAgeInput(raw) {
+      const clearBtn = document.getElementById('universal-age-clear');
+      if (raw === '' || raw === null || raw === undefined) {
+        state.patientAge = null;
+        if (clearBtn) clearBtn.classList.add('hidden');
+        recalculate();
+        return;
+      }
+      const n = Number(raw);
+      if (Number.isNaN(n) || n < 0) return;
+      state.patientAge = Math.min(120, Math.floor(n));
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      syncAgeToPathways(state.patientAge);
+      renderQuestionnaire();
+      recalculate();
+    }
+
+    function clearUniversalAge() {
+      state.patientAge = null;
+      const el = document.getElementById('universal-age');
+      if (el) el.value = '';
+      const clearBtn = document.getElementById('universal-age-clear');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      recalculate();
+    }
+
+    function syncAgeToPathways(age) {
+      if (age === null || age === undefined) return;
+      // CAP / CURB-65: Age >= 65
+      getDxScores('cap::primary').a = age >= 65;
+      // CAP / PSI / PORT (sex-neutral): exact age years
+      getDxScores('cap::psi').age = age;
+      // Chest Pain / HEART: <45=0, 45-64=1, >=65=2
+      getDxScores('acs::primary').a = age < 45 ? 0 : (age <= 64 ? 1 : 2);
+      // PE / sPESI: Age > 80
+      getDxScores('pe::primary').age = age > 80;
+      // Acute Pancreatitis / BISAP: Age > 60
+      getDxScores('pancreatitis::primary').a = age > 60;
+      // Chest Pain / EDACS age bands (+2 to +20)
+      let edacsAgePts = 2;
+      if (age >= 86) edacsAgePts = 20;
+      else if (age >= 81) edacsAgePts = 18;
+      else if (age >= 76) edacsAgePts = 16;
+      else if (age >= 71) edacsAgePts = 14;
+      else if (age >= 66) edacsAgePts = 12;
+      else if (age >= 61) edacsAgePts = 10;
+      else if (age >= 56) edacsAgePts = 8;
+      else if (age >= 51) edacsAgePts = 6;
+      else if (age >= 46) edacsAgePts = 4;
+      getDxScores('acs::edacs').age = edacsAgePts;
+      // GI Bleed / Oakland (LGIB): <=39=0, 40-69=1, >=70=2
+      getDxScores('ugib::oakland').age = age <= 39 ? 0 : (age <= 69 ? 1 : 2);
+      // Rhabdomyolysis / McMahon: <=50=0, 51-70=1.5, 71-80=2.5, >80=3
+      getDxScores('rhabdo::primary').age = age <= 50 ? 0 : (age <= 70 ? 1.5 : (age <= 80 ? 2.5 : 3));
+      // Stroke / TIA / ABCD2: >=60=1
+      getDxScores('tia::primary').age = age >= 60 ? 1 : 0;
+      // AFib / CHA2DS2-VA: <65=0, 65-74=1, >=75=2
+      getDxScores('afib::primary').age = age < 65 ? 0 : (age <= 74 ? 1 : 2);
+    }
+
+        let DIAGNOSES = [];
     let SCHEMA_SOURCE = 'embedded';
 
     function loadEmbeddedDiagnoses() {
@@ -2647,6 +4978,8 @@
       activeTab: 'evaluate',
       selectedDxId: 'cap',
       activeScaleId: {},
+      patientAge: null,
+      cfsScore: null,
       searchQuery: '',
       scoreValues: {},    // keyed by dxId -> { itemId: number/bool }
       redFlags: {},       // keyed by dxId -> { flagId: bool }
@@ -2670,6 +5003,7 @@
       }
       renderDxGrid();
       renderQuestionnaire();
+      renderCfsSelector();
       renderSocialFactors();
       renderTwoMidnight();
       recalculate();
@@ -2801,6 +5135,11 @@
       state.socialFlags = {};
       state.twoMidnight = 'lt2';
       document.getElementById('case-tag').value = '';
+      state.patientAge = null;
+      state.cfsScore = null;
+      const ua = document.getElementById('universal-age'); if (ua) ua.value = '';
+      const uc = document.getElementById('universal-age-clear'); if (uc) uc.classList.add('hidden');
+      renderCfsSelector();
       renderQuestionnaire();
       renderSocialFactors();
       renderTwoMidnight();
@@ -2911,7 +5250,7 @@
               <div class="grid grid-cols-1 ${useSingleCol ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-2">
                 ${item.options.map(opt => {
                   const selected = Number(currentVal) === opt.pts;
-                  const badgeTxt = sc.formatSigned ? (opt.pts > 0 ? `+${opt.pts}` : `${opt.pts}`) : `+${opt.pts}`;
+                  const badgeTxt = opt.pts < 0 ? `−${Math.abs(opt.pts)}` : (sc.formatSigned ? (opt.pts > 0 ? `+${opt.pts}` : '0') : `+${opt.pts}`);
                   return `
                     <button type="button" onclick="updateNumericScore('${sKey}', '${item.id}', ${opt.pts})"
                       class="text-left p-2 rounded-lg border text-xs transition-all flex items-center justify-between gap-2 ${selected ? 'border-brand-600 bg-brand-700 text-white font-semibold shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300'}">
@@ -2924,6 +5263,46 @@
             </div>
           `;
         }).join('');
+      } else if (sc.scoreType === 'psi') {
+        const ageVal = vals.age !== undefined ? Number(vals.age) : (sc.defaultAge || 55);
+        const groups = ['Demographics', 'Comorbidities', 'Physical Exam', 'Labs / Imaging'];
+        const demoCard = `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Demographics (Step 1 &amp; Base Points)</div>
+              <span class="text-[10px] font-medium text-slate-500">Sex-neutral: age in years</span>
+            </div>
+            <div class="max-w-xs">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Age (years = base points)</label>
+              <input type="number" min="18" max="115" value="${ageVal}"
+                oninput="updatePsiAge('${sKey}', this.value)"
+                class="w-full px-3 py-1.5 text-sm font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+        `;
+        const groupedHtml = groups.map(g => {
+          const items = sc.scoreItems.filter(it => it.group === g);
+          if (!items.length) return '';
+          return `
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1 pt-1">${g}</div>
+              ${items.map(item => {
+                const checked = !!vals[item.id];
+                return `
+                  <label class="flex items-start justify-between gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${checked ? 'border-brand-500 bg-brand-50/70' : 'border-slate-200 hover:bg-slate-50'}">
+                    <div class="flex items-start gap-2.5">
+                      <input type="checkbox" class="custom-checkbox mt-0.5" ${checked ? 'checked' : ''}
+                        onchange="updateCheckboxScore('${sKey}', '${item.id}', this.checked)" />
+                      <span class="text-xs sm:text-sm text-slate-800 leading-snug">${item.label}</span>
+                    </div>
+                    <span class="text-xs font-bold shrink-0 px-2 py-0.5 rounded-md ${checked ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'}">+${item.pts}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+        scoreContainer.innerHTML = demoCard + groupedHtml;
       } else if (sc.scoreType === 'slider') {
         scoreContainer.innerHTML = sc.scoreItems.map(item => {
           const v = Number(vals[item.id] ?? 0);
@@ -2980,6 +5359,21 @@
       recalculate();
     }
 
+    function updatePsiAge(sKey, val) {
+      const n = Number(val);
+      if (!Number.isNaN(n)) {
+        const clamped = Math.max(0, Math.min(120, Math.floor(n)));
+        getDxScores(sKey).age = clamped;
+        state.patientAge = clamped;
+        const ua = document.getElementById('universal-age');
+        if (ua) ua.value = clamped;
+        const uc = document.getElementById('universal-age-clear');
+        if (uc) uc.classList.remove('hidden');
+        syncAgeToPathways(clamped);
+      }
+      recalculate();
+    }
+
     function updateRedFlag(dxId, flagId, isChecked) {
       getDxFlags(dxId)[flagId] = isChecked;
       renderQuestionnaire();
@@ -3031,6 +5425,12 @@
     // =========================================================================
     function computeScore(dx, sc) {
       const vals = getDxScores(getScaleKey(dx.id, sc.id));
+      if (sc.scoreType === 'psi') {
+        const age = vals.age !== undefined ? Number(vals.age) : (sc.defaultAge || 55);
+        let itemSum = 0;
+        sc.scoreItems.forEach(item => { if (vals[item.id]) itemSum += item.pts; });
+        return Math.max(0, age + itemSum);
+      }
       let total = 0;
       if (sc.scoreType === 'checkbox') {
         sc.scoreItems.forEach(item => { if (vals[item.id]) total += item.pts; });
@@ -3040,12 +5440,22 @@
       return total;
     }
 
+    function interpretPsi(sc, vals, score) {
+      const age = vals.age !== undefined ? Number(vals.age) : (sc.defaultAge || 55);
+      const anyItem = sc.scoreItems.some(item => !!vals[item.id]);
+      if (age <= 50 && !anyItem) {
+        return { tier: 'Risk Class I (~0.1% 30-d mortality)', level: 'low' };
+      }
+      return interpretThreshold(sc, score);
+    }
+
     function evaluateCase() {
       const dx = getActiveDx();
       const sc = getActiveScale(dx);
       const score = computeScore(dx, sc);
+      const vals = getDxScores(getScaleKey(dx.id, sc.id));
       const scoreDisplay = formatScoreVal(sc, score);
-      const interp = interpretThreshold(sc, score);
+      const interp = sc.scoreType === 'psi' ? interpretPsi(sc, vals, score) : interpretThreshold(sc, score);
       const rfVals = getDxFlags(dx.id);
 
       const triggeredInpFlags = dx.redFlags.filter(f => rfVals[f.id] && f.sev === 'inp');
@@ -3120,6 +5530,33 @@
         status = 'Safe for Discharge';
         confidence = 'High Confidence';
         auditRisk = 'Low';
+      }
+
+      // Universal Baseline Frailty (CFS v2.0) overlay
+      const cfs = state.cfsScore;
+      if (cfs !== null) {
+        const cfsMeta = CFS_LEVELS.find(l => l.score === cfs);
+        if (cfs >= 7) {
+          drivers.push(`CFS ${cfs} (${cfsMeta.label}) — high frailty risk; consider goals-of-care / palliative & caregiver assessment`);
+          if (status === 'Safe for Discharge') {
+            status = 'Observation Status';
+            confidence = 'Borderline — Review';
+            auditRisk = 'Moderate';
+            borderline = 'Severe baseline frailty / terminal illness (CFS 7–9) increases safe-discharge risk. Engage caregiver, goals-of-care, or palliative review; document acute clinical acuity alongside frailty for payer review.';
+          } else if (!borderline) {
+            borderline = 'CFS 7–9 documented: address goals of care, advance directives, and caregiver support early.';
+          }
+        } else if (cfs >= 5) {
+          drivers.push(`CFS ${cfs} (${cfsMeta.label}) — reduced physiologic reserve / higher safe-discharge risk`);
+          if (status === 'Safe for Discharge') {
+            status = 'Observation Status';
+            confidence = 'Borderline — Review';
+            auditRisk = 'Moderate';
+            borderline = 'Mild–moderate baseline frailty (CFS 5–6) warrants safe-discharge review. Frailty alone does not guarantee inpatient payment without documented clinical acuity or care-coordination barriers.';
+          }
+        } else {
+          drivers.push(`Baseline CFS ${cfs} (${cfsMeta.label})`);
+        }
       }
 
       const tmLabel = tm === 'ge2' ? '≥ 2 Midnights' : tm === 'lt2_exception' ? '< 2m Exception' : '< 2 Midnights';
@@ -3205,6 +5642,8 @@
       const lines = [
         header,
         `Primary Condition: ${res.dx.name}`,
+        ...(state.patientAge !== null ? [`Patient Age: ${state.patientAge} years (sex-neutral)`] : []),
+        ...(state.cfsScore !== null ? [`Baseline Frailty: CFS ${state.cfsScore} — ${(CFS_LEVELS.find(l => l.score === state.cfsScore) || {}).label || ''} (CFS v2.0)`] : []),
         `Validated Scale: ${res.sc.scoringSystem} = ${res.scoreDisplay} (${res.interp.tier})`,
         `Recommended Status: ${res.status} (${res.confidence})`,
         ''
@@ -3245,6 +5684,11 @@
           ? 'Expected stay < 2 midnights; meets CMS case-by-case exception rationale based on acute risk & intensity (§ 412.3(d)(3)).'
           : 'Expected duration of hospital care is < 2 midnights; aligns with Observation or outpatient discharge.';
       lines.push(`TWO-MIDNIGHT CHECK: ${tmText}`);
+      if (state.cfsScore !== null && state.cfsScore >= 7) {
+        lines.push('GOALS OF CARE / FRAILTY NOTE: High baseline frailty (CFS 7–9); confirm caregiver support, code status, and goals-of-care / palliative alignment.');
+      } else if (state.cfsScore !== null && state.cfsScore >= 5) {
+        lines.push('FRAILTY NOTE: Reduced physiologic reserve (CFS 5–6); verify safe mobility/medication support before discharge. Frailty alone does not establish inpatient medical necessity.');
+      }
       if (res.borderline) {
         lines.push(`NOTE: ${res.borderline}`);
       }
@@ -3318,6 +5762,8 @@
         score: res.scoreDisplay,
         redFlagCount: res.triggeredInpFlags.length + res.triggeredObsFlags.length,
         socialCount: res.triggeredSocial.length,
+        patientAge: state.patientAge,
+        cfsScore: state.cfsScore,
         twoMidnight: res.tm,
         toolRecommendation: res.status,
         actualOutcome: document.getElementById('modal-outcome').value,
@@ -3444,7 +5890,7 @@
               <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${outColor}">${l.actualOutcome}</span></td>
               <td class="py-2.5 px-4 whitespace-nowrap text-slate-600">${l.payerType || '—'}</td>
               <td class="py-2.5 px-4 max-w-[200px] truncate text-slate-500" title="${(l.note || '').replace(/"/g, '&quot;')}">
-                ${l.socialCount > 0 ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${l.socialCount} soc</span>` : ''}
+                ${l.patientAge != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${l.patientAge}y</span>` : ''}${l.cfsScore != null ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded ${l.cfsScore >= 7 ? 'bg-rose-50 text-rose-700' : l.cfsScore >= 5 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'} text-[10px] font-semibold">CFS ${l.cfsScore}</span>` : ''}${l.socialCount > 0 ? `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${l.socialCount} soc</span>` : ''}
                 ${l.note || '—'}
               </td>
               <td class="py-2.5 px-4 text-right">
@@ -3582,7 +6028,7 @@
         mime = 'application/json';
         filename = `ed_disposition_cases_${dateStr}.json`;
       } else {
-        const headers = ['id', 'timestamp', 'dxId', 'dxName', 'scoreName', 'score', 'redFlagCount', 'socialCount', 'twoMidnight', 'toolRecommendation', 'actualOutcome', 'payerType', 'note'];
+        const headers = ['id', 'timestamp', 'dxId', 'dxName', 'scoreName', 'score', 'patientAge', 'cfsScore', 'redFlagCount', 'socialCount', 'twoMidnight', 'toolRecommendation', 'actualOutcome', 'payerType', 'note'];
         const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const rows = state.logs.map(l => headers.map(h => escape(l[h])).join(','));
         content = [headers.join(','), ...rows].join('\n');
