@@ -886,7 +886,12 @@
                 </button>
               </div>
             </div>
-            <textarea id="justification-note" rows="12" readonly
+            <div id="plain-ap-box" class="mb-3 p-3 rounded-xl bg-brand-50/70 border border-brand-200 text-xs text-slate-800 leading-relaxed whitespace-pre-line">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-brand-800 mb-1">Plain-Language Assessment &amp; Plan</div>
+              <div id="plain-ap-text">—</div>
+            </div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Full Structured Justification (includes A&amp;P + Citations)</div>
+            <textarea id="justification-note" rows="10" readonly
               class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500 resize-y"></textarea>
             <p class="text-[11px] text-slate-400 mt-1.5">Auto-generated for ED/UM documentation review. Edit directly in EHR after verifying clinical facts.</p>
           </div>
@@ -6758,6 +6763,8 @@
       renderTwoMidnight();
       renderMedicarePlacementUI();
       document.getElementById('justification-note').value = buildJustificationNote(res);
+      const _apEl = document.getElementById('plain-ap-text');
+      if (_apEl && typeof buildPlainLanguageAP === 'function') _apEl.textContent = buildPlainLanguageAP(res);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -7603,12 +7610,36 @@
 
       assess.push(`Risk stratification using ${res.sc.scoringSystem} yields ${res.scoreDisplay} (${res.interp.tier}).`);
 
-      // Summarize checked items on checkbox-based scales
-      if (res.sc.scoreType === 'checkbox' && Array.isArray(res.sc.scoreItems)) {
+      // Summarize positive criteria across ALL scale types (checkbox, radio, slider, psi)
+      if (Array.isArray(res.sc.scoreItems)) {
         const vals = getDxScores(getScaleKey(res.dx.id, res.sc.id));
-        const checked = res.sc.scoreItems.filter(it => !!vals[it.id]).map(it => it.label.replace(/\s*\([^)]*\)$/, '').trim());
-        if (checked.length > 0) {
-          assess.push(`Key positive criteria include: ${checked.join(', ')}.`);
+        const positives = [];
+        if (res.sc.scoreType === 'checkbox') {
+          res.sc.scoreItems.forEach(it => {
+            if (vals[it.id]) positives.push(it.label.replace(/\s*\([^)]*\)$/, '').trim());
+          });
+        } else if (res.sc.scoreType === 'radio') {
+          res.sc.scoreItems.forEach(it => {
+            const v = Number(vals[it.id] ?? 0);
+            if (v > 0) {
+              const opt = Array.isArray(it.options) ? it.options.find(o => Number(o.pts) === v) : null;
+              const lbl = it.label.replace(/\s*\([^)]*\)$/, '').trim();
+              positives.push(opt ? `${lbl} (${opt.label.replace(/\s*\([^)]*\)$/, '').trim()})` : lbl);
+            }
+          });
+        } else if (res.sc.scoreType === 'slider') {
+          res.sc.scoreItems.forEach(it => {
+            const v = Number(vals[it.id] ?? 0);
+            if (v > 0) positives.push(`${it.label.replace(/\s*\([^)]*\)$/, '').trim()}: ${v}`);
+          });
+        } else if (res.sc.scoreType === 'psi') {
+          if (vals.age !== undefined) positives.push(`Age ${vals.age} yrs`);
+          res.sc.scoreItems.forEach(it => {
+            if (vals[it.id]) positives.push(it.label.replace(/\s*\([^)]*\)$/, '').trim());
+          });
+        }
+        if (positives.length > 0) {
+          assess.push(`Key positive criteria include: ${positives.join(', ')}.`);
         }
       }
 
@@ -7762,7 +7793,7 @@
     // =========================================================================
     //  v13: RANDOM NON-PHI CASE CODE, FOLLOW-UP LOOKUP & OPTIONAL SHEET SYNC
     // =========================================================================
-    const APP_VERSION = 'v23';
+    const APP_VERSION = 'v24';
     const CASE_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // excludes 0, O, 1, I, L
     const WEBHOOK_URL_KEY = 'ed_cds_webhook_url';
     const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw18-oGLva0bZzDcrlD_4_ewktaNWV4_Sd_PH1JmEsFb0NwMsjuBviAlK8HTZBjs2_k/exec';
