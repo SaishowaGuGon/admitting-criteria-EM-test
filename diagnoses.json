@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.4.0",
+  "schemaVersion": "1.7.0",
   "title": "ED Disposition CDS — Clinical Pathways",
   "description": "Standalone peer-reviewed scoring pathways for Inpatient vs. Observation vs. Safe Discharge decision support. All thresholds and justification templates are declarative JSON for easy institutional customization.",
   "lastUpdated": "2026-12-31",
@@ -42,20 +42,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Low Risk (~1.5% 30-d mortality)",
+          "max": 0,
+          "tier": "Low Risk (CURB-65 0; Outpatient Candidate)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate Risk (~9.2% 30-d mortality)",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Risk (CURB-65 1; Obs / Close Reassessment)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 5,
-          "tier": "High Risk (~22% 30-d mortality)",
+          "tier": "High Risk (CURB-65 ≥ 2; ~9–22% 30-d Mortality — Inpatient)",
           "level": "high"
         }
       ],
@@ -347,14 +347,14 @@
         },
         {
           "min": 4,
-          "max": 6,
-          "tier": "Moderate Risk (~12–17% 6-wk MACE)",
+          "max": 5,
+          "tier": "Moderate Risk (4–5; Serial Trops / Obs or Inpatient)",
           "level": "mod"
         },
         {
-          "min": 7,
+          "min": 6,
           "max": 10,
-          "tier": "High Risk (~50% 6-wk MACE)",
+          "tier": "High Risk (≥ 6; Inpatient Admission / Cards Review)",
           "level": "high"
         }
       ],
@@ -773,19 +773,19 @@
         {
           "min": 0,
           "max": 1,
-          "tier": "Very Low Risk (minimal intervention risk)",
+          "tier": "Very Low Risk (0–1; minimal intervention risk)",
           "level": "low"
         },
         {
           "min": 2,
-          "max": 5,
-          "tier": "Moderate Risk (eval / likely EGD)",
+          "max": 3,
+          "tier": "Moderate Risk (2–3; Obs / GI Eval)",
           "level": "mod"
         },
         {
-          "min": 6,
+          "min": 4,
           "max": 23,
-          "tier": "High Risk (transfusion / urgent EGD)",
+          "tier": "High Risk (≥ 4; Inpatient Admission / Likely EGD)",
           "level": "high"
         }
       ],
@@ -1015,20 +1015,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Low Risk (< 2% mortality)",
+          "max": 0,
+          "tier": "Low Risk (BISAP 0; < 1% mortality)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate Risk (elevated complication risk)",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Risk (BISAP 1; Obs / Aggressive Hydration)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 5,
-          "tier": "High Risk (severe pancreatitis / organ failure)",
+          "tier": "High Risk (BISAP ≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -1158,20 +1158,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 2,
-          "tier": "Mild DKA (ward/obs candidate)",
+          "max": 1,
+          "tier": "Mild DKA (0–1; Obs / Ward Review)",
           "level": "low"
         },
         {
-          "min": 3,
-          "max": 5,
-          "tier": "Moderate DKA (step-down / inpatient)",
+          "min": 2,
+          "max": 2,
+          "tier": "Mild–Moderate DKA (2; Obs / Escalate if Failing PO)",
           "level": "mod"
         },
         {
-          "min": 6,
+          "min": 3,
           "max": 11,
-          "tier": "Severe DKA (ICU / high-acuity inpatient)",
+          "tier": "Moderate–Severe DKA (≥ 3; Inpatient / Step-Down or ICU)",
           "level": "high"
         }
       ],
@@ -1522,20 +1522,20 @@
             },
             {
               "min": 1,
-              "max": 3,
-              "tier": "Medium Risk (1 to 3; ~3–8% 30-d SAE)",
+              "max": 2,
+              "tier": "Medium Risk (1–2; Obs / Telemetry)",
               "level": "mod"
             },
             {
-              "min": 4,
+              "min": 3,
               "max": 5,
-              "tier": "High Risk (4 to 5; ~13–20% 30-d SAE)",
+              "tier": "High Risk (3–5; Inpatient Telemetry)",
               "level": "high"
             },
             {
               "min": 6,
               "max": 15,
-              "tier": "Very High Risk (≥ 6; ~29–51%+ 30-d SAE)",
+              "tier": "Very High Risk (≥ 6; Inpatient / ICU Monitoring)",
               "level": "high"
             }
           ]
@@ -1625,20 +1625,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 9,
-          "tier": "Minimal / Mild (0–9)",
+          "max": 7,
+          "tier": "Minimal / Mild (0–7; Reassess & Screen PAWSS)",
           "level": "low"
         },
         {
-          "min": 10,
-          "max": 15,
-          "tier": "Moderate (10–15)",
+          "min": 8,
+          "max": 11,
+          "tier": "Moderate (8–11; Obs / Escalate Inpatient if PAWSS ≥ 4)",
           "level": "mod"
         },
         {
-          "min": 16,
+          "min": 12,
           "max": 67,
-          "tier": "Severe (≥ 16; high DT/seizure risk)",
+          "tier": "Severe / High Risk (≥ 12; Inpatient Admission — DT/Seizure Risk)",
           "level": "high"
         }
       ],
@@ -1865,20 +1865,20 @@
           "thresholds": [
             {
               "min": 0,
-              "max": 9,
-              "tier": "Mild Withdrawal (0–9 / 46)",
+              "max": 7,
+              "tier": "Mild Withdrawal (0–7 / 46)",
               "level": "low"
             },
             {
-              "min": 10,
-              "max": 20,
-              "tier": "Moderate Withdrawal (10–20 / 46)",
+              "min": 8,
+              "max": 14,
+              "tier": "Moderate Withdrawal (8–14 / 46; Obs / Escalate if PAWSS ≥ 4)",
               "level": "mod"
             },
             {
-              "min": 21,
+              "min": 15,
               "max": 46,
-              "tier": "Severe Withdrawal (> 20 / 46; high acuity)",
+              "tier": "Severe Withdrawal (≥ 15 / 46; Inpatient Admission)",
               "level": "high"
             }
           ]
@@ -2010,20 +2010,20 @@
             },
             {
               "min": 3,
-              "max": 5,
-              "tier": "Moderate Withdrawal (3–5 / 15; q4h reassess)",
+              "max": 4,
+              "tier": "Moderate Withdrawal (3–4 / 15; q4h Reassess / Obs)",
               "level": "mod"
             },
             {
-              "min": 6,
+              "min": 5,
               "max": 8,
-              "tier": "Severe Withdrawal (6–8 / 15; q2h reassess)",
+              "tier": "Severe Withdrawal (5–8 / 15; Inpatient Admission)",
               "level": "high"
             },
             {
               "min": 9,
               "max": 15,
-              "tier": "Critical (≥ 9 / 15; immediate MD escalation)",
+              "tier": "Critical (≥ 9 / 15; Immediate MD / Step-Down or ICU)",
               "level": "high"
             }
           ]
@@ -2086,14 +2086,14 @@
           "thresholds": [
             {
               "min": -5,
-              "max": -3,
-              "tier": "Moderate–Deep Sedation / Unarousable (Airway Risk)",
+              "max": -2,
+              "tier": "Light–Deep Sedation / Airway Risk (Inpatient / Monitored)",
               "level": "high"
             },
             {
-              "min": -2,
+              "min": -1,
               "max": -1,
-              "tier": "Light Sedation / Drowsy (Monitor / Reassess)",
+              "tier": "Drowsy (Close Reassessment)",
               "level": "mod"
             },
             {
@@ -2111,7 +2111,7 @@
             {
               "min": 2,
               "max": 4,
-              "tier": "Significant–Severe Agitation (Escalation / High-Acuity)",
+              "tier": "Significant–Severe Agitation (Inpatient / High-Acuity)",
               "level": "high"
             }
           ]
@@ -2161,20 +2161,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Mild Congestion",
+          "max": 0,
+          "tier": "Mild Congestion (0)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate ADHF",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate ADHF (1; Obs / IV Diuresis)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "High-Risk ADHF",
+          "tier": "High-Risk ADHF (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -2255,14 +2255,14 @@
         },
         {
           "min": 1,
-          "max": 2,
-          "tier": "Moderate SSTI (Class II–III)",
+          "max": 1,
+          "tier": "Moderate SSTI (1; Obs / IV Abx Trial)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "Severe SSTI (Class IV / Necrotizing risk)",
+          "tier": "Moderate–Severe SSTI (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -2404,13 +2404,13 @@
             {
               "min": 6,
               "max": 7,
-              "tier": "Intermediate Risk (6–7; 50–75% NSTI probability — surgical eval / Obs-Inp)",
-              "level": "mod"
+              "tier": "Intermediate–High Risk (6–7; 50–75% NSTI — Inpatient / Surgical Eval)",
+              "level": "high"
             },
             {
               "min": 8,
               "max": 13,
-              "tier": "High Risk (≥ 8; > 75% NSTI probability — immediate surgical / Inpatient escalation)",
+              "tier": "High Risk (≥ 8; > 75% NSTI — Immediate Surgical / Inpatient)",
               "level": "high"
             }
           ]
@@ -2455,20 +2455,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Mild / Responsive",
+          "max": 0,
+          "tier": "Mild / Responsive (0)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate Exacerbation",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Exacerbation (1; Obs / Serial Nebs)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "Severe / Life-Threatening",
+          "tier": "High-Risk / Severe Exacerbation (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -2586,19 +2586,13 @@
             {
               "min": 0,
               "max": 1,
-              "tier": "Low Risk (0–1; hospital-at-home / discharge candidate)",
+              "tier": "Low Risk (0–1; discharge candidate absent red flags)",
               "level": "low"
             },
             {
               "min": 2,
-              "max": 2,
-              "tier": "Intermediate Risk (2; observation / inpatient eval)",
-              "level": "mod"
-            },
-            {
-              "min": 3,
               "max": 6,
-              "tier": "High Risk (3–6; inpatient admission / high mortality)",
+              "tier": "Intermediate–High Risk (≥ 2; Inpatient Admission)",
               "level": "high"
             }
           ]
@@ -2610,14 +2604,49 @@
       "name": "AKI / Electrolyte Derangement",
       "short": "AKI / Electrolytes",
       "category": "Renal / Metabolic",
-      "scoringSystem": "KDIGO Acute Severity Checklist",
-      "citation": "KDIGO Clinical Practice Guideline for Acute Kidney Injury. Kidney Int Suppl. 2012;2(1):1–138.",
+      "scoringSystem": "KDIGO & Acute Electrolyte Severity Checklist",
+      "citation": "KDIGO Acute Kidney Injury Guideline. Kidney Int Suppl. 2012;2(1):1–138; Sterns RH, N Engl J Med. 2015;372:55–65 (dysnatremia/correction).",
       "scoreType": "checkbox",
       "scoreItems": [
         {
-          "id": "k_sev",
-          "label": "Severe hyperkalemia (K⁺ ≥ 6.0 mEq/L or ECG changes)",
+          "id": "k_hyper_sev",
+          "label": "Severe hyperkalemia (K⁺ ≥ 6.0 mEq/L)",
           "pts": 2
+        },
+        {
+          "id": "k_hyper_mod",
+          "label": "Moderate hyperkalemia (K⁺ 5.5–5.9 mEq/L)",
+          "pts": 1
+        },
+        {
+          "id": "k_hypo_sev",
+          "label": "Severe hypokalemia (K⁺ < 2.5 mEq/L or unable to tolerate PO / high arrhythmia risk)",
+          "pts": 2
+        },
+        {
+          "id": "k_hypo_mod",
+          "label": "Moderate hypokalemia (K⁺ 2.5–2.9 mEq/L or symptomatic)",
+          "pts": 1
+        },
+        {
+          "id": "na_sev",
+          "label": "Severe / symptomatic dysnatremia (corrected Na⁺ < 125 or > 155 mEq/L, or AMS / seizure)",
+          "pts": 2
+        },
+        {
+          "id": "na_mod",
+          "label": "Moderate dysnatremia (corrected Na⁺ 125–129 or 146–155 mEq/L)",
+          "pts": 1
+        },
+        {
+          "id": "ecg_changes",
+          "label": "Electrolyte-related ECG changes (peaked T, widened QRS, PR prolongation, sine wave, flattened T/U waves, ST depression, QTc prolongation, or ectopy)",
+          "pts": 2
+        },
+        {
+          "id": "dehydration",
+          "label": "Moderate–severe dehydration / volume depletion (orthostasis, dry mucosa, tachycardia, poor PO intake, or pre-renal AKI)",
+          "pts": 1
         },
         {
           "id": "uremia",
@@ -2638,11 +2667,6 @@
           "id": "stage",
           "label": "Cr rise ≥ 2× baseline or oliguria (< 0.5 mL/kg/h for ≥ 12h)",
           "pts": 1
-        },
-        {
-          "id": "na",
-          "label": "Symptomatic dysnatremia (Na⁺ < 125 or > 150 mEq/L)",
-          "pts": 2
         }
       ],
       "thresholds": [
@@ -2654,18 +2678,23 @@
         },
         {
           "min": 1,
-          "max": 2,
-          "tier": "Moderate (KDIGO Stage 2 / Shift Needed)",
+          "max": 1,
+          "tier": "Moderate (Observation / Repeat BMP)",
           "level": "mod"
         },
         {
-          "min": 3,
-          "max": 11,
-          "tier": "Severe (Emergent Intervention Risk)",
+          "min": 2,
+          "max": 19,
+          "tier": "Severe / High-Risk (Inpatient Admission)",
           "level": "high"
         }
       ],
       "redFlags": [
+        {
+          "id": "ecg_tele",
+          "label": "Electrolyte-related ECG changes / arrhythmia risk (continuous telemetry required)",
+          "sev": "inp"
+        },
         {
           "id": "hd",
           "label": "Anticipated urgent hemodialysis / CRRT / urologic stenting",
@@ -2677,19 +2706,24 @@
           "sev": "inp"
         },
         {
-          "id": "serial_bmp",
-          "label": "Requires serial BMPs + IV fluid resuscitation overnight",
-          "sev": "obs"
+          "id": "na_corr",
+          "label": "High-risk dysnatremia correction (q2–4h serial Na⁺; ODS / cerebral edema risk)",
+          "sev": "inp"
         },
         {
           "id": "nephro",
           "label": "Unresolved ongoing nephrotoxic/shock insult",
           "sev": "inp"
+        },
+        {
+          "id": "serial_bmp",
+          "label": "Requires serial BMPs + IV fluid resuscitation overnight",
+          "sev": "obs"
         }
       ],
       "justificationTemplates": {
-        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient electrolyte stabilization, telemetry, renal replacement or obstruction workup.",
-        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for IV hydration, repeat BMP monitoring, and urine output tracking.",
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient admission for active electrolyte stabilization, continuous cardiac telemetry/monitoring, safe osmolality-guided correction, or renal/obstruction workup.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for IV hydration, repeat BMP monitoring, and urine output tracking (escalate to Inpatient if worsening shifts or instability).",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); stable electrolytes and preserved urine output. Safe for outpatient repeat BMP and medication review."
       }
     },
@@ -2826,14 +2860,14 @@
         },
         {
           "min": 6,
-          "max": 9.5,
-          "tier": "High Risk (6–9.5; Observation / Inpatient renal protection)",
+          "max": 7.5,
+          "tier": "Moderate–High Risk (6–7.5; Obs / Renal Protection)",
           "level": "mod"
         },
         {
-          "min": 10,
+          "min": 8,
           "max": 25,
-          "tier": "Very High Risk (≥ 10; Inpatient / RRT & mortality risk)",
+          "tier": "High / Very High Risk (≥ 8; Inpatient / Renal Monitoring)",
           "level": "high"
         }
       ],
@@ -2903,14 +2937,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Lower Risk (qSOFA 0–1; continue clinical sepsis screening)",
+          "max": 0,
+          "tier": "Lower Risk (qSOFA 0; continue sepsis screening)",
           "level": "low"
+        },
+        {
+          "min": 1,
+          "max": 1,
+          "tier": "Elevated Screening Risk (qSOFA 1; Obs / Serial Lactate & Vitals)",
+          "level": "mod"
         },
         {
           "min": 2,
           "max": 3,
-          "tier": "High Risk (qSOFA ≥ 2; high mortality / inpatient sepsis care)",
+          "tier": "High Risk (qSOFA ≥ 2; Inpatient Sepsis Care)",
           "level": "high"
         }
       ],
@@ -3096,13 +3136,13 @@
         {
           "min": 4,
           "max": 5,
-          "tier": "Moderate Risk (4–5; 2-d stroke risk ~4.1% — Obs / rapid workup)",
-          "level": "mod"
+          "tier": "Moderate–High Risk (4–5; ~4.1% 2-d stroke — Inpatient Neuro Workup)",
+          "level": "high"
         },
         {
           "min": 6,
           "max": 7,
-          "tier": "High Risk (6–7; 2-d stroke risk ~8.1% — Inpatient)",
+          "tier": "High Risk (6–7; ~8.1% 2-d stroke — Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -3443,8 +3483,8 @@
             {
               "min": 1,
               "max": 4,
-              "tier": "Minor Stroke (NIHSS 1–4; Obs / Inpatient neuro workup)",
-              "level": "mod"
+              "tier": "Minor Stroke (NIHSS 1–4; Inpatient / Stroke Workup)",
+              "level": "high"
             },
             {
               "min": 5,
@@ -3589,21 +3629,21 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 0,
-          "tier": "Low Stroke Risk (0; OAC generally not indicated)",
-          "level": "low"
-        },
-        {
-          "min": 1,
           "max": 1,
-          "tier": "Intermediate Stroke Risk (1; consider OAC — ESC Class IIa)",
+          "tier": "Lower Stroke Risk (0–1; OAC review)",
           "level": "low"
         },
         {
           "min": 2,
-          "max": 8,
-          "tier": "Elevated Stroke Risk (≥ 2; OAC recommended — ESC Class I)",
+          "max": 3,
+          "tier": "Elevated Stroke Risk (2–3; Obs / OAC Review)",
           "level": "mod"
+        },
+        {
+          "min": 4,
+          "max": 8,
+          "tier": "High Stroke Risk (≥ 4; Inpatient Review if Symptomatic/RVR)",
+          "level": "high"
         }
       ],
       "redFlags": [
@@ -3813,8 +3853,8 @@
         {
           "min": 25,
           "max": 44,
-          "tier": "Impending Thyroid Storm (25–44; Obs / Inpatient)",
-          "level": "mod"
+          "tier": "Impending Thyroid Storm (25–44; Inpatient / Telemetry)",
+          "level": "high"
         },
         {
           "min": 45,
@@ -3857,6 +3897,114 @@
       }
     },
     {
+      "id": "qtc",
+      "name": "QTc Prolongation / TdP Risk",
+      "short": "QTc / TdP Risk",
+      "category": "Cardiovascular / Tox",
+      "scoringSystem": "QT Nomogram & Acute TdP Risk Checklist",
+      "citation": "Chan A, Isbister GK, et al. QJM. 2007;100(10):609–615; Rautaharju PM et al. Int J Cardiol. 2014;174:535–540.",
+      "scoreType": "checkbox",
+      "scoreItems": [
+        {
+          "id": "above_nomogram",
+          "label": "QT–HR pair plots ON/ABOVE the QT Nomogram risk line",
+          "pts": 2
+        },
+        {
+          "id": "qtc_500",
+          "label": "QTc ≥ 500 ms (any standard formula, incl. Rautaharju / Fridericia)",
+          "pts": 2
+        },
+        {
+          "id": "delta_60",
+          "label": "ΔQTc > 60 ms rise from known baseline ECG",
+          "pts": 2
+        },
+        {
+          "id": "tdp_sx",
+          "label": "Prior TdP, polymorphic VT, syncope, presyncope, or seizure-like event",
+          "pts": 2
+        },
+        {
+          "id": "qtc_470",
+          "label": "Borderline prolonged QTc (470–499 ms, sex-neutral)",
+          "pts": 1
+        },
+        {
+          "id": "brady_pauses",
+          "label": "Bradycardia (HR < 55 bpm), AV block, or pause-dependent ectopy / PVCs",
+          "pts": 1
+        },
+        {
+          "id": "electrolyte",
+          "label": "Hypokalemia (K⁺ < 3.5), hypomagnesemia (Mg²⁺ < 2.0), or hypocalcemia",
+          "pts": 1
+        },
+        {
+          "id": "qt_drug",
+          "label": "Recent QT-prolonging drug ingestion / overdose / stacked agents (e.g., methadone, antipsychotics, macrolides, ondansetron)",
+          "pts": 1
+        },
+        {
+          "id": "structural_lqts",
+          "label": "Known/suspected congenital LQTS, structural heart disease, or family SCD",
+          "pts": 1
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 0,
+          "tier": "Low Risk (Below Nomogram & No Risk Factors)",
+          "level": "low"
+        },
+        {
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Risk (Observation / Telemetry & Serial ECGs)",
+          "level": "mod"
+        },
+        {
+          "min": 2,
+          "max": 13,
+          "tier": "High TdP Risk (Inpatient Telemetry Admission)",
+          "level": "high"
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "tele_cont",
+          "label": "Continuous cardiac telemetry required until QT–HR normalizes below risk line",
+          "sev": "inp"
+        },
+        {
+          "id": "iv_mg_k",
+          "label": "Active electrolyte repletion (IV MgSO₄ / K⁺ targeting K⁺ ≥ 4.0, Mg²⁺ ≥ 2.0)",
+          "sev": "inp"
+        },
+        {
+          "id": "tox_od",
+          "label": "Acute QT-prolonging overdose / delayed peak toxin effect requiring serial ECGs",
+          "sev": "inp"
+        },
+        {
+          "id": "pacing_iso",
+          "label": "Recurrent pauses / bradycardia-dependent ectopy (overdrive pacing / isoproterenol risk)",
+          "sev": "inp"
+        },
+        {
+          "id": "serial_ecg",
+          "label": "Borderline prolongation requiring serial ECG reassessment in Observation",
+          "sev": "obs"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient admission with continuous cardiac telemetry, electrolyte optimization (K⁺/Mg²⁺), discontinuation of offending QT-prolonging agents, and serial ECG/nomogram monitoring.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for monitored reassessment, electrolyte check/repletion, medication review, and repeat ECG (escalate to Inpatient if QT widens or crosses nomogram line).",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); below QT Nomogram risk line with no high-risk features. Safe for discharge with QT-prolonging medication counseling and outpatient follow-up."
+      }
+    },
+    {
       "id": "general",
       "name": "General / Other Diagnosis",
       "short": "General / Other",
@@ -3894,20 +4042,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Low Severity / Intensity",
+          "max": 0,
+          "tier": "Low Severity / Intensity (0)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate / Observation Tier",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate / Observation Tier (1)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "High Severity / Intensity",
+          "tier": "High Severity / Intensity (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],

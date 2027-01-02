@@ -499,6 +499,99 @@
             <div id="pawss-items" class="grid grid-cols-1 md:grid-cols-2 gap-1.5"></div>
           </div>
         </div>
+        <!-- v21: Universal QTc Calculator & QT Nomogram (Optional, Sex-Neutral) -->
+        <div class="mt-3 pt-3 border-t border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-3.5 h-3.5 text-brand-700"></i>
+                QTc Calculator &amp; QT Nomogram (Optional, Sex-Neutral)
+              </div>
+              <span id="qtc-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Not entered</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="qtc-toggle-btn" type="button" onclick="toggleQtcPanel()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all">Open QTc / Nomogram</button>
+              <button id="qtc-clear-btn" type="button" onclick="resetQtcPanel()"
+                class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-rose-600">Clear</button>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1 leading-snug">Calculates Rautaharju, Fridericia, Bazett, Framingham &amp; Hodges QTc (sex-neutral) and plots raw QT vs. HR on the Chan/Isbister QT Nomogram (<em>QJM</em> 2007). Useful for AKI/electrolytes, alcohol withdrawal, syncope, tox, and QT-prolonging meds.</p>
+
+          <div id="qtc-panel" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="qtc-qt-input" class="block text-[10px] font-semibold text-slate-600 mb-1">Uncorrected QT (ms)</label>
+                <input id="qtc-qt-input" type="number" step="1" min="200" max="800" placeholder="e.g., 460" oninput="updateQtcPanel()"
+                  class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+              </div>
+              <div>
+                <label for="qtc-hr-input" class="block text-[10px] font-semibold text-slate-600 mb-1">Heart Rate (bpm)</label>
+                <input id="qtc-hr-input" type="number" step="1" min="25" max="200" placeholder="e.g., 78" oninput="updateQtcPanel()"
+                  class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+              </div>
+              <div>
+                <label for="qtc-formula-select" class="block text-[10px] font-semibold text-slate-600 mb-1">Primary Display Formula</label>
+                <select id="qtc-formula-select" onchange="updateQtcPanel()"
+                  class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="rautaharju">Rautaharju (sex-neutral · accurate across HR extremes)</option>
+                  <option value="fridericia">Fridericia (best outside 60–100 bpm)</option>
+                  <option value="bazett">Bazett (traditional; overcorrects fast HR)</option>
+                  <option value="framingham">Framingham (linear)</option>
+                  <option value="hodges">Hodges (linear)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+              <!-- Formula Outputs -->
+              <div class="lg:col-span-5 space-y-2">
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div id="qtc-box-rautaharju" class="col-span-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[10px] text-slate-500 font-semibold">Rautaharju (QTcRth) · QT × (120 + HR) / 180</div>
+                    </div>
+                    <div id="qtc-out-rautaharju" class="text-sm font-bold text-slate-900 tabular-nums">—</div>
+                  </div>
+                  <div id="qtc-box-fridericia" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="text-[10px] text-slate-500 font-semibold">Fridericia (QTcF)</div>
+                    <div id="qtc-out-fridericia" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                  </div>
+                  <div id="qtc-box-bazett" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="text-[10px] text-slate-500 font-semibold">Bazett (QTcB)</div>
+                    <div id="qtc-out-bazett" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                  </div>
+                  <div id="qtc-box-framingham" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="text-[10px] text-slate-500 font-semibold">Framingham (QTcFra)</div>
+                    <div id="qtc-out-framingham" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                  </div>
+                  <div id="qtc-box-hodges" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="text-[10px] text-slate-500 font-semibold">Hodges (QTcH)</div>
+                    <div id="qtc-out-hodges" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                  </div>
+                </div>
+                <div id="qtc-rr-line" class="text-[10px] text-slate-500 px-1">Enter QT (ms) and HR (bpm) to compute QTc and plot on the nomogram.</div>
+                <div id="qtc-alert-box" class="hidden text-[11px] font-medium rounded-lg px-3 py-2 border leading-snug"></div>
+                <p class="text-[10px] text-slate-500 leading-snug px-1">Sex-neutral reference: QTc ≥ 500 ms = high TdP risk; ≥ 470 ms = borderline/prolonged. With QRS ≥ 120 ms (BBB/paced), interpret with caution.</p>
+              </div>
+
+              <!-- Interactive SVG QT Nomogram -->
+              <div class="lg:col-span-7 p-2.5 rounded-xl bg-white border border-slate-200">
+                <div class="flex items-center justify-between mb-1 px-1">
+                  <span class="text-[11px] font-bold text-slate-800">QT Nomogram (Raw QT vs. Heart Rate)</span>
+                  <span class="text-[10px] text-slate-500">Chan et al., <em>QJM</em> 2007</span>
+                </div>
+                <svg id="qt-nomogram-svg" viewBox="0 0 520 270" class="w-full h-auto select-none" role="img" aria-label="QT Nomogram plotting QT interval in ms versus heart rate in bpm"></svg>
+                <div class="flex flex-wrap items-center gap-3 mt-1 px-1 text-[10px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="inline-block w-4 h-0.5 bg-rose-600"></span> Nomogram risk line (30–104 bpm)</span>
+                  <span class="inline-flex items-center gap-1"><span class="inline-block w-4 border-t-2 border-dashed border-rose-500"></span> Extrapolated (&gt;104 bpm)</span>
+                  <span class="inline-flex items-center gap-1"><span class="inline-block w-4 border-t-2 border-dotted border-amber-600"></span> Bazett QTc = 500 ms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- 2-Column Assessment + Sticky Recommendation -->
@@ -528,6 +621,74 @@
 
             <div id="scale-selector-container" class="hidden mb-4"></div>
             <div id="score-calculator-container" class="space-y-3"></div>
+            <!-- v19: AKI / Electrolytes — Sex-Neutral Osmolality & Glucose-Corrected Free Water Deficit Calculator -->
+            <div id="aki-fwd-card" class="hidden mt-4 p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                    <i data-lucide="droplets" class="w-3.5 h-3.5 text-brand-700"></i>
+                    Osmolality &amp; Free Water Deficit Calculator (Glucose-Corrected)
+                  </div>
+                  <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Sex-neutral · Katz correction (1.6 mEq/L per 100 mg/dL glucose &gt; 100; Hillier 2.4 shown if glucose ≥ 400). Optional values auto-append to the justification note.</p>
+                </div>
+                <button type="button" onclick="resetAkiFwd()" class="text-[10px] font-semibold text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors">Clear</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="fwd-na" class="block text-[10px] font-semibold text-slate-600 mb-1">Measured Na⁺ (mEq/L)</label>
+                  <input id="fwd-na" type="number" step="0.1" min="80" max="210" placeholder="e.g., 154" oninput="updateAkiFwd()"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+                </div>
+                <div>
+                  <label for="fwd-gluc" class="block text-[10px] font-semibold text-slate-600 mb-1">Glucose (mg/dL)</label>
+                  <input id="fwd-gluc" type="number" step="1" min="10" max="2000" placeholder="e.g., 100" oninput="updateAkiFwd()"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+                </div>
+                <div>
+                  <label for="fwd-bun" class="block text-[10px] font-semibold text-slate-600 mb-1">BUN (mg/dL, opt.)</label>
+                  <input id="fwd-bun" type="number" step="1" min="0" max="300" placeholder="e.g., 28" oninput="updateAkiFwd()"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+                </div>
+                <div>
+                  <label for="fwd-wt" class="block text-[10px] font-semibold text-slate-600 mb-1">Weight (kg)</label>
+                  <input id="fwd-wt" type="number" step="0.1" min="20" max="300" placeholder="e.g., 70" oninput="updateAkiFwd()"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+                </div>
+                <div>
+                  <label for="fwd-target-na" class="block text-[10px] font-semibold text-slate-600 mb-1">Target Na⁺ (mEq/L)</label>
+                  <input id="fwd-target-na" type="number" step="0.5" min="125" max="150" value="140" oninput="updateAkiFwd()"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />
+                </div>
+                <div>
+                  <label for="fwd-tbw" class="block text-[10px] font-semibold text-slate-600 mb-1">TBW Factor (sex-neutral)</label>
+                  <select id="fwd-tbw" onchange="updateAkiFwd()"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="0.60">0.60 — Standard adult</option>
+                    <option value="0.50">0.50 — Older adult / low lean mass</option>
+                  </select>
+                </div>
+              </div>
+              <div id="aki-fwd-results" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200/80 text-xs">
+                <div class="p-2 rounded-lg bg-white border border-slate-200">
+                  <div class="text-[10px] text-slate-500">Corrected Na⁺</div>
+                  <div id="fwd-out-corr-na" class="font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                  <div id="fwd-out-hillier" class="text-[9px] text-slate-500 mt-0.5 hidden"></div>
+                </div>
+                <div class="p-2 rounded-lg bg-white border border-slate-200">
+                  <div class="text-[10px] text-slate-500">Effective Osm (Tonicity)</div>
+                  <div id="fwd-out-eff-osm" class="font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                </div>
+                <div class="p-2 rounded-lg bg-white border border-slate-200">
+                  <div class="text-[10px] text-slate-500">Calc. Serum Osm</div>
+                  <div id="fwd-out-calc-osm" class="font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+                </div>
+                <div class="p-2 rounded-lg bg-white border border-brand-200">
+                  <div class="text-[10px] text-brand-800 font-semibold">Free Water Deficit</div>
+                  <div id="fwd-out-deficit" class="font-bold text-brand-800 tabular-nums mt-0.5">—</div>
+                </div>
+              </div>
+              <p id="aki-fwd-alert" class="hidden text-[11px] font-medium text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug"></p>
+            </div>
           </div>
 
           <!-- Red-Flag Clinical Criteria (Severity & Intensity) -->
@@ -1115,7 +1276,7 @@
 
   <script id="embedded-diagnoses" type="application/json">
 {
-  "schemaVersion": "1.4.0",
+  "schemaVersion": "1.7.0",
   "title": "ED Disposition CDS — Clinical Pathways",
   "description": "Standalone peer-reviewed scoring pathways for Inpatient vs. Observation vs. Safe Discharge decision support. All thresholds and justification templates are declarative JSON for easy institutional customization.",
   "lastUpdated": "2026-12-31",
@@ -1158,20 +1319,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Low Risk (~1.5% 30-d mortality)",
+          "max": 0,
+          "tier": "Low Risk (CURB-65 0; Outpatient Candidate)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate Risk (~9.2% 30-d mortality)",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Risk (CURB-65 1; Obs / Close Reassessment)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 5,
-          "tier": "High Risk (~22% 30-d mortality)",
+          "tier": "High Risk (CURB-65 ≥ 2; ~9–22% 30-d Mortality — Inpatient)",
           "level": "high"
         }
       ],
@@ -1463,14 +1624,14 @@
         },
         {
           "min": 4,
-          "max": 6,
-          "tier": "Moderate Risk (~12–17% 6-wk MACE)",
+          "max": 5,
+          "tier": "Moderate Risk (4–5; Serial Trops / Obs or Inpatient)",
           "level": "mod"
         },
         {
-          "min": 7,
+          "min": 6,
           "max": 10,
-          "tier": "High Risk (~50% 6-wk MACE)",
+          "tier": "High Risk (≥ 6; Inpatient Admission / Cards Review)",
           "level": "high"
         }
       ],
@@ -1889,19 +2050,19 @@
         {
           "min": 0,
           "max": 1,
-          "tier": "Very Low Risk (minimal intervention risk)",
+          "tier": "Very Low Risk (0–1; minimal intervention risk)",
           "level": "low"
         },
         {
           "min": 2,
-          "max": 5,
-          "tier": "Moderate Risk (eval / likely EGD)",
+          "max": 3,
+          "tier": "Moderate Risk (2–3; Obs / GI Eval)",
           "level": "mod"
         },
         {
-          "min": 6,
+          "min": 4,
           "max": 23,
-          "tier": "High Risk (transfusion / urgent EGD)",
+          "tier": "High Risk (≥ 4; Inpatient Admission / Likely EGD)",
           "level": "high"
         }
       ],
@@ -2131,20 +2292,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Low Risk (< 2% mortality)",
+          "max": 0,
+          "tier": "Low Risk (BISAP 0; < 1% mortality)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate Risk (elevated complication risk)",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Risk (BISAP 1; Obs / Aggressive Hydration)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 5,
-          "tier": "High Risk (severe pancreatitis / organ failure)",
+          "tier": "High Risk (BISAP ≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -2274,20 +2435,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 2,
-          "tier": "Mild DKA (ward/obs candidate)",
+          "max": 1,
+          "tier": "Mild DKA (0–1; Obs / Ward Review)",
           "level": "low"
         },
         {
-          "min": 3,
-          "max": 5,
-          "tier": "Moderate DKA (step-down / inpatient)",
+          "min": 2,
+          "max": 2,
+          "tier": "Mild–Moderate DKA (2; Obs / Escalate if Failing PO)",
           "level": "mod"
         },
         {
-          "min": 6,
+          "min": 3,
           "max": 11,
-          "tier": "Severe DKA (ICU / high-acuity inpatient)",
+          "tier": "Moderate–Severe DKA (≥ 3; Inpatient / Step-Down or ICU)",
           "level": "high"
         }
       ],
@@ -2638,20 +2799,20 @@
             },
             {
               "min": 1,
-              "max": 3,
-              "tier": "Medium Risk (1 to 3; ~3–8% 30-d SAE)",
+              "max": 2,
+              "tier": "Medium Risk (1–2; Obs / Telemetry)",
               "level": "mod"
             },
             {
-              "min": 4,
+              "min": 3,
               "max": 5,
-              "tier": "High Risk (4 to 5; ~13–20% 30-d SAE)",
+              "tier": "High Risk (3–5; Inpatient Telemetry)",
               "level": "high"
             },
             {
               "min": 6,
               "max": 15,
-              "tier": "Very High Risk (≥ 6; ~29–51%+ 30-d SAE)",
+              "tier": "Very High Risk (≥ 6; Inpatient / ICU Monitoring)",
               "level": "high"
             }
           ]
@@ -2741,20 +2902,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 9,
-          "tier": "Minimal / Mild (0–9)",
+          "max": 7,
+          "tier": "Minimal / Mild (0–7; Reassess & Screen PAWSS)",
           "level": "low"
         },
         {
-          "min": 10,
-          "max": 15,
-          "tier": "Moderate (10–15)",
+          "min": 8,
+          "max": 11,
+          "tier": "Moderate (8–11; Obs / Escalate Inpatient if PAWSS ≥ 4)",
           "level": "mod"
         },
         {
-          "min": 16,
+          "min": 12,
           "max": 67,
-          "tier": "Severe (≥ 16; high DT/seizure risk)",
+          "tier": "Severe / High Risk (≥ 12; Inpatient Admission — DT/Seizure Risk)",
           "level": "high"
         }
       ],
@@ -2981,20 +3142,20 @@
           "thresholds": [
             {
               "min": 0,
-              "max": 9,
-              "tier": "Mild Withdrawal (0–9 / 46)",
+              "max": 7,
+              "tier": "Mild Withdrawal (0–7 / 46)",
               "level": "low"
             },
             {
-              "min": 10,
-              "max": 20,
-              "tier": "Moderate Withdrawal (10–20 / 46)",
+              "min": 8,
+              "max": 14,
+              "tier": "Moderate Withdrawal (8–14 / 46; Obs / Escalate if PAWSS ≥ 4)",
               "level": "mod"
             },
             {
-              "min": 21,
+              "min": 15,
               "max": 46,
-              "tier": "Severe Withdrawal (> 20 / 46; high acuity)",
+              "tier": "Severe Withdrawal (≥ 15 / 46; Inpatient Admission)",
               "level": "high"
             }
           ]
@@ -3126,20 +3287,20 @@
             },
             {
               "min": 3,
-              "max": 5,
-              "tier": "Moderate Withdrawal (3–5 / 15; q4h reassess)",
+              "max": 4,
+              "tier": "Moderate Withdrawal (3–4 / 15; q4h Reassess / Obs)",
               "level": "mod"
             },
             {
-              "min": 6,
+              "min": 5,
               "max": 8,
-              "tier": "Severe Withdrawal (6–8 / 15; q2h reassess)",
+              "tier": "Severe Withdrawal (5–8 / 15; Inpatient Admission)",
               "level": "high"
             },
             {
               "min": 9,
               "max": 15,
-              "tier": "Critical (≥ 9 / 15; immediate MD escalation)",
+              "tier": "Critical (≥ 9 / 15; Immediate MD / Step-Down or ICU)",
               "level": "high"
             }
           ]
@@ -3202,14 +3363,14 @@
           "thresholds": [
             {
               "min": -5,
-              "max": -3,
-              "tier": "Moderate–Deep Sedation / Unarousable (Airway Risk)",
+              "max": -2,
+              "tier": "Light–Deep Sedation / Airway Risk (Inpatient / Monitored)",
               "level": "high"
             },
             {
-              "min": -2,
+              "min": -1,
               "max": -1,
-              "tier": "Light Sedation / Drowsy (Monitor / Reassess)",
+              "tier": "Drowsy (Close Reassessment)",
               "level": "mod"
             },
             {
@@ -3227,7 +3388,7 @@
             {
               "min": 2,
               "max": 4,
-              "tier": "Significant–Severe Agitation (Escalation / High-Acuity)",
+              "tier": "Significant–Severe Agitation (Inpatient / High-Acuity)",
               "level": "high"
             }
           ]
@@ -3277,20 +3438,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Mild Congestion",
+          "max": 0,
+          "tier": "Mild Congestion (0)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate ADHF",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate ADHF (1; Obs / IV Diuresis)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "High-Risk ADHF",
+          "tier": "High-Risk ADHF (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -3371,14 +3532,14 @@
         },
         {
           "min": 1,
-          "max": 2,
-          "tier": "Moderate SSTI (Class II–III)",
+          "max": 1,
+          "tier": "Moderate SSTI (1; Obs / IV Abx Trial)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "Severe SSTI (Class IV / Necrotizing risk)",
+          "tier": "Moderate–Severe SSTI (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -3520,13 +3681,13 @@
             {
               "min": 6,
               "max": 7,
-              "tier": "Intermediate Risk (6–7; 50–75% NSTI probability — surgical eval / Obs-Inp)",
-              "level": "mod"
+              "tier": "Intermediate–High Risk (6–7; 50–75% NSTI — Inpatient / Surgical Eval)",
+              "level": "high"
             },
             {
               "min": 8,
               "max": 13,
-              "tier": "High Risk (≥ 8; > 75% NSTI probability — immediate surgical / Inpatient escalation)",
+              "tier": "High Risk (≥ 8; > 75% NSTI — Immediate Surgical / Inpatient)",
               "level": "high"
             }
           ]
@@ -3571,20 +3732,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Mild / Responsive",
+          "max": 0,
+          "tier": "Mild / Responsive (0)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate Exacerbation",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Exacerbation (1; Obs / Serial Nebs)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "Severe / Life-Threatening",
+          "tier": "High-Risk / Severe Exacerbation (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -3702,19 +3863,13 @@
             {
               "min": 0,
               "max": 1,
-              "tier": "Low Risk (0–1; hospital-at-home / discharge candidate)",
+              "tier": "Low Risk (0–1; discharge candidate absent red flags)",
               "level": "low"
             },
             {
               "min": 2,
-              "max": 2,
-              "tier": "Intermediate Risk (2; observation / inpatient eval)",
-              "level": "mod"
-            },
-            {
-              "min": 3,
               "max": 6,
-              "tier": "High Risk (3–6; inpatient admission / high mortality)",
+              "tier": "Intermediate–High Risk (≥ 2; Inpatient Admission)",
               "level": "high"
             }
           ]
@@ -3726,14 +3881,49 @@
       "name": "AKI / Electrolyte Derangement",
       "short": "AKI / Electrolytes",
       "category": "Renal / Metabolic",
-      "scoringSystem": "KDIGO Acute Severity Checklist",
-      "citation": "KDIGO Clinical Practice Guideline for Acute Kidney Injury. Kidney Int Suppl. 2012;2(1):1–138.",
+      "scoringSystem": "KDIGO & Acute Electrolyte Severity Checklist",
+      "citation": "KDIGO Acute Kidney Injury Guideline. Kidney Int Suppl. 2012;2(1):1–138; Sterns RH, N Engl J Med. 2015;372:55–65 (dysnatremia/correction).",
       "scoreType": "checkbox",
       "scoreItems": [
         {
-          "id": "k_sev",
-          "label": "Severe hyperkalemia (K⁺ ≥ 6.0 mEq/L or ECG changes)",
+          "id": "k_hyper_sev",
+          "label": "Severe hyperkalemia (K⁺ ≥ 6.0 mEq/L)",
           "pts": 2
+        },
+        {
+          "id": "k_hyper_mod",
+          "label": "Moderate hyperkalemia (K⁺ 5.5–5.9 mEq/L)",
+          "pts": 1
+        },
+        {
+          "id": "k_hypo_sev",
+          "label": "Severe hypokalemia (K⁺ < 2.5 mEq/L or unable to tolerate PO / high arrhythmia risk)",
+          "pts": 2
+        },
+        {
+          "id": "k_hypo_mod",
+          "label": "Moderate hypokalemia (K⁺ 2.5–2.9 mEq/L or symptomatic)",
+          "pts": 1
+        },
+        {
+          "id": "na_sev",
+          "label": "Severe / symptomatic dysnatremia (corrected Na⁺ < 125 or > 155 mEq/L, or AMS / seizure)",
+          "pts": 2
+        },
+        {
+          "id": "na_mod",
+          "label": "Moderate dysnatremia (corrected Na⁺ 125–129 or 146–155 mEq/L)",
+          "pts": 1
+        },
+        {
+          "id": "ecg_changes",
+          "label": "Electrolyte-related ECG changes (peaked T, widened QRS, PR prolongation, sine wave, flattened T/U waves, ST depression, QTc prolongation, or ectopy)",
+          "pts": 2
+        },
+        {
+          "id": "dehydration",
+          "label": "Moderate–severe dehydration / volume depletion (orthostasis, dry mucosa, tachycardia, poor PO intake, or pre-renal AKI)",
+          "pts": 1
         },
         {
           "id": "uremia",
@@ -3754,11 +3944,6 @@
           "id": "stage",
           "label": "Cr rise ≥ 2× baseline or oliguria (< 0.5 mL/kg/h for ≥ 12h)",
           "pts": 1
-        },
-        {
-          "id": "na",
-          "label": "Symptomatic dysnatremia (Na⁺ < 125 or > 150 mEq/L)",
-          "pts": 2
         }
       ],
       "thresholds": [
@@ -3770,18 +3955,23 @@
         },
         {
           "min": 1,
-          "max": 2,
-          "tier": "Moderate (KDIGO Stage 2 / Shift Needed)",
+          "max": 1,
+          "tier": "Moderate (Observation / Repeat BMP)",
           "level": "mod"
         },
         {
-          "min": 3,
-          "max": 11,
-          "tier": "Severe (Emergent Intervention Risk)",
+          "min": 2,
+          "max": 19,
+          "tier": "Severe / High-Risk (Inpatient Admission)",
           "level": "high"
         }
       ],
       "redFlags": [
+        {
+          "id": "ecg_tele",
+          "label": "Electrolyte-related ECG changes / arrhythmia risk (continuous telemetry required)",
+          "sev": "inp"
+        },
         {
           "id": "hd",
           "label": "Anticipated urgent hemodialysis / CRRT / urologic stenting",
@@ -3793,19 +3983,24 @@
           "sev": "inp"
         },
         {
-          "id": "serial_bmp",
-          "label": "Requires serial BMPs + IV fluid resuscitation overnight",
-          "sev": "obs"
+          "id": "na_corr",
+          "label": "High-risk dysnatremia correction (q2–4h serial Na⁺; ODS / cerebral edema risk)",
+          "sev": "inp"
         },
         {
           "id": "nephro",
           "label": "Unresolved ongoing nephrotoxic/shock insult",
           "sev": "inp"
+        },
+        {
+          "id": "serial_bmp",
+          "label": "Requires serial BMPs + IV fluid resuscitation overnight",
+          "sev": "obs"
         }
       ],
       "justificationTemplates": {
-        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient electrolyte stabilization, telemetry, renal replacement or obstruction workup.",
-        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for IV hydration, repeat BMP monitoring, and urine output tracking.",
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient admission for active electrolyte stabilization, continuous cardiac telemetry/monitoring, safe osmolality-guided correction, or renal/obstruction workup.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for IV hydration, repeat BMP monitoring, and urine output tracking (escalate to Inpatient if worsening shifts or instability).",
         "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); stable electrolytes and preserved urine output. Safe for outpatient repeat BMP and medication review."
       }
     },
@@ -3942,14 +4137,14 @@
         },
         {
           "min": 6,
-          "max": 9.5,
-          "tier": "High Risk (6–9.5; Observation / Inpatient renal protection)",
+          "max": 7.5,
+          "tier": "Moderate–High Risk (6–7.5; Obs / Renal Protection)",
           "level": "mod"
         },
         {
-          "min": 10,
+          "min": 8,
           "max": 25,
-          "tier": "Very High Risk (≥ 10; Inpatient / RRT & mortality risk)",
+          "tier": "High / Very High Risk (≥ 8; Inpatient / Renal Monitoring)",
           "level": "high"
         }
       ],
@@ -4019,14 +4214,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Lower Risk (qSOFA 0–1; continue clinical sepsis screening)",
+          "max": 0,
+          "tier": "Lower Risk (qSOFA 0; continue sepsis screening)",
           "level": "low"
+        },
+        {
+          "min": 1,
+          "max": 1,
+          "tier": "Elevated Screening Risk (qSOFA 1; Obs / Serial Lactate & Vitals)",
+          "level": "mod"
         },
         {
           "min": 2,
           "max": 3,
-          "tier": "High Risk (qSOFA ≥ 2; high mortality / inpatient sepsis care)",
+          "tier": "High Risk (qSOFA ≥ 2; Inpatient Sepsis Care)",
           "level": "high"
         }
       ],
@@ -4212,13 +4413,13 @@
         {
           "min": 4,
           "max": 5,
-          "tier": "Moderate Risk (4–5; 2-d stroke risk ~4.1% — Obs / rapid workup)",
-          "level": "mod"
+          "tier": "Moderate–High Risk (4–5; ~4.1% 2-d stroke — Inpatient Neuro Workup)",
+          "level": "high"
         },
         {
           "min": 6,
           "max": 7,
-          "tier": "High Risk (6–7; 2-d stroke risk ~8.1% — Inpatient)",
+          "tier": "High Risk (6–7; ~8.1% 2-d stroke — Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -4559,8 +4760,8 @@
             {
               "min": 1,
               "max": 4,
-              "tier": "Minor Stroke (NIHSS 1–4; Obs / Inpatient neuro workup)",
-              "level": "mod"
+              "tier": "Minor Stroke (NIHSS 1–4; Inpatient / Stroke Workup)",
+              "level": "high"
             },
             {
               "min": 5,
@@ -4705,21 +4906,21 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 0,
-          "tier": "Low Stroke Risk (0; OAC generally not indicated)",
-          "level": "low"
-        },
-        {
-          "min": 1,
           "max": 1,
-          "tier": "Intermediate Stroke Risk (1; consider OAC — ESC Class IIa)",
+          "tier": "Lower Stroke Risk (0–1; OAC review)",
           "level": "low"
         },
         {
           "min": 2,
-          "max": 8,
-          "tier": "Elevated Stroke Risk (≥ 2; OAC recommended — ESC Class I)",
+          "max": 3,
+          "tier": "Elevated Stroke Risk (2–3; Obs / OAC Review)",
           "level": "mod"
+        },
+        {
+          "min": 4,
+          "max": 8,
+          "tier": "High Stroke Risk (≥ 4; Inpatient Review if Symptomatic/RVR)",
+          "level": "high"
         }
       ],
       "redFlags": [
@@ -4929,8 +5130,8 @@
         {
           "min": 25,
           "max": 44,
-          "tier": "Impending Thyroid Storm (25–44; Obs / Inpatient)",
-          "level": "mod"
+          "tier": "Impending Thyroid Storm (25–44; Inpatient / Telemetry)",
+          "level": "high"
         },
         {
           "min": 45,
@@ -4973,6 +5174,114 @@
       }
     },
     {
+      "id": "qtc",
+      "name": "QTc Prolongation / TdP Risk",
+      "short": "QTc / TdP Risk",
+      "category": "Cardiovascular / Tox",
+      "scoringSystem": "QT Nomogram & Acute TdP Risk Checklist",
+      "citation": "Chan A, Isbister GK, et al. QJM. 2007;100(10):609–615; Rautaharju PM et al. Int J Cardiol. 2014;174:535–540.",
+      "scoreType": "checkbox",
+      "scoreItems": [
+        {
+          "id": "above_nomogram",
+          "label": "QT–HR pair plots ON/ABOVE the QT Nomogram risk line",
+          "pts": 2
+        },
+        {
+          "id": "qtc_500",
+          "label": "QTc ≥ 500 ms (any standard formula, incl. Rautaharju / Fridericia)",
+          "pts": 2
+        },
+        {
+          "id": "delta_60",
+          "label": "ΔQTc > 60 ms rise from known baseline ECG",
+          "pts": 2
+        },
+        {
+          "id": "tdp_sx",
+          "label": "Prior TdP, polymorphic VT, syncope, presyncope, or seizure-like event",
+          "pts": 2
+        },
+        {
+          "id": "qtc_470",
+          "label": "Borderline prolonged QTc (470–499 ms, sex-neutral)",
+          "pts": 1
+        },
+        {
+          "id": "brady_pauses",
+          "label": "Bradycardia (HR < 55 bpm), AV block, or pause-dependent ectopy / PVCs",
+          "pts": 1
+        },
+        {
+          "id": "electrolyte",
+          "label": "Hypokalemia (K⁺ < 3.5), hypomagnesemia (Mg²⁺ < 2.0), or hypocalcemia",
+          "pts": 1
+        },
+        {
+          "id": "qt_drug",
+          "label": "Recent QT-prolonging drug ingestion / overdose / stacked agents (e.g., methadone, antipsychotics, macrolides, ondansetron)",
+          "pts": 1
+        },
+        {
+          "id": "structural_lqts",
+          "label": "Known/suspected congenital LQTS, structural heart disease, or family SCD",
+          "pts": 1
+        }
+      ],
+      "thresholds": [
+        {
+          "min": 0,
+          "max": 0,
+          "tier": "Low Risk (Below Nomogram & No Risk Factors)",
+          "level": "low"
+        },
+        {
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate Risk (Observation / Telemetry & Serial ECGs)",
+          "level": "mod"
+        },
+        {
+          "min": 2,
+          "max": 13,
+          "tier": "High TdP Risk (Inpatient Telemetry Admission)",
+          "level": "high"
+        }
+      ],
+      "redFlags": [
+        {
+          "id": "tele_cont",
+          "label": "Continuous cardiac telemetry required until QT–HR normalizes below risk line",
+          "sev": "inp"
+        },
+        {
+          "id": "iv_mg_k",
+          "label": "Active electrolyte repletion (IV MgSO₄ / K⁺ targeting K⁺ ≥ 4.0, Mg²⁺ ≥ 2.0)",
+          "sev": "inp"
+        },
+        {
+          "id": "tox_od",
+          "label": "Acute QT-prolonging overdose / delayed peak toxin effect requiring serial ECGs",
+          "sev": "inp"
+        },
+        {
+          "id": "pacing_iso",
+          "label": "Recurrent pauses / bradycardia-dependent ectopy (overdrive pacing / isoproterenol risk)",
+          "sev": "inp"
+        },
+        {
+          "id": "serial_ecg",
+          "label": "Borderline prolongation requiring serial ECG reassessment in Observation",
+          "sev": "obs"
+        }
+      ],
+      "justificationTemplates": {
+        "inpatient": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}), requiring inpatient admission with continuous cardiac telemetry, electrolyte optimization (K⁺/Mg²⁺), discontinuation of offending QT-prolonging agents, and serial ECG/nomogram monitoring.",
+        "observation": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); observation indicated for monitored reassessment, electrolyte check/repletion, medication review, and repeat ECG (escalate to Inpatient if QT widens or crosses nomogram line).",
+        "discharge": "{{name}} with {{scoringSystem}} = {{score}} ({{tier}}); below QT Nomogram risk line with no high-risk features. Safe for discharge with QT-prolonging medication counseling and outpatient follow-up."
+      }
+    },
+    {
       "id": "general",
       "name": "General / Other Diagnosis",
       "short": "General / Other",
@@ -5010,20 +5319,20 @@
       "thresholds": [
         {
           "min": 0,
-          "max": 1,
-          "tier": "Low Severity / Intensity",
+          "max": 0,
+          "tier": "Low Severity / Intensity (0)",
           "level": "low"
         },
         {
-          "min": 2,
-          "max": 2,
-          "tier": "Moderate / Observation Tier",
+          "min": 1,
+          "max": 1,
+          "tier": "Moderate / Observation Tier (1)",
           "level": "mod"
         },
         {
-          "min": 3,
+          "min": 2,
           "max": 8,
-          "tier": "High Severity / Intensity",
+          "tier": "High Severity / Intensity (≥ 2; Inpatient Admission)",
           "level": "high"
         }
       ],
@@ -5429,6 +5738,7 @@
       if (clearBtn) clearBtn.classList.remove('hidden');
       syncAgeToPathways(state.patientAge);
       renderQuestionnaire();
+      renderAkiFwdVisibility();
       recalculate();
     }
 
@@ -5790,6 +6100,9 @@
       const uc = document.getElementById('universal-age-clear'); if (uc) uc.classList.add('hidden');
       renderCfsSelector();
       renderPawssUI();
+      if (typeof resetAkiFwd === 'function') { ['fwd-na','fwd-gluc','fwd-bun','fwd-wt'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); const rb=document.getElementById('aki-fwd-results');if(rb)rb.classList.add('hidden'); const ab=document.getElementById('aki-fwd-alert');if(ab)ab.classList.add('hidden'); }
+      if (typeof resetQtcPanel === 'function') { const _q1=document.getElementById('qtc-qt-input'); if(_q1)_q1.value=''; const _q2=document.getElementById('qtc-hr-input'); if(_q2)_q2.value=''; const _qp=document.getElementById('qtc-status-pill'); if(_qp){_qp.textContent='Not entered';_qp.className='text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';} const _qc=document.getElementById('qtc-clear-btn'); if(_qc)_qc.classList.add('hidden'); const _qa=document.getElementById('qtc-alert-box'); if(_qa)_qa.classList.add('hidden'); }
+      renderAkiFwdVisibility();
       renderQuestionnaire();
       renderSocialFactors();
       renderTwoMidnight();
@@ -6270,27 +6583,24 @@
           auditRisk = 'Moderate';
           borderline = 'Expected stay < 2 midnights. Ensure admission note explicitly documents the CMS case-by-case exception (§ 412.3(d)(3)) and high-risk adverse-event predictability.';
         } else {
-          // Clinical IP criteria present, but provider selected < 2 midnights
-          status = triggeredInpFlags.length >= 2 || interp.level === 'high' ? 'Inpatient Admission' : 'Observation Status';
-          confidence = 'Borderline — Review';
-          auditRisk = 'High';
-          borderline = status === 'Inpatient Admission'
-            ? 'High-risk clinical criteria met, but expected stay is < 2 midnights. High Medicare/MA audit risk unless Two-Midnight expectation or case-by-case exception is documented.'
-            : 'Short expected stay (< 2 midnights) favors Observation with re-evaluation for upgrade if symptoms persist.';
-        }
-      } else if (hasClinicalObs) {
-        if (tm === 'ge2' && (triggeredObsFlags.length >= 2 || hasSocial)) {
+          // v20 conservative posture: any high-risk score OR inpatient red flag backs up Inpatient Admission
           status = 'Inpatient Admission';
           confidence = 'Borderline — Review';
           auditRisk = 'High';
-          borderline = 'Moderate clinical severity + expected stay ≥ 2 midnights. Document exact medical necessity (complex comorbidities, IV intensity, unsafe home recovery) to mitigate downgrade risk.';
+          borderline = 'High-risk clinical criteria or inpatient red flag met, though expected stay is marked < 2 midnights. Conservative posture backs Inpatient Admission — document Two-Midnight expectation or § 412.3(d)(3) case-by-case exception to reduce audit risk.';
+        }
+      } else if (hasClinicalObs) {
+        // v20 conservative posture: moderate score combined with ANY obs red flag, social barrier, or >= 2 midnights backs Inpatient
+        if ((interp.level === 'mod' && (triggeredObsFlags.length > 0 || hasSocial || tm === 'ge2')) || (tm === 'ge2' && triggeredObsFlags.length >= 2)) {
+          status = 'Inpatient Admission';
+          confidence = 'Borderline — Review';
+          auditRisk = tm === 'ge2' ? 'Moderate' : 'High';
+          borderline = 'Conservative posture backs Inpatient Admission for moderate clinical severity paired with additional intensity, monitoring, or safe-discharge risk. Document specific medical necessity and expected course.';
         } else {
           status = 'Observation Status';
           confidence = hasSocial ? 'High Confidence' : 'Moderate Confidence';
           auditRisk = tm === 'ge2' ? 'Moderate' : 'Low';
-          if (tm === 'ge2') {
-            borderline = 'If medically necessary hospital care is genuinely expected to span ≥ 2 midnights, consider upgrading to Inpatient order with clear documentation.';
-          }
+          borderline = 'Monitor closely in Observation; escalate to Inpatient Admission if symptoms fail to improve, repeat labs/scores worsen, or stay is expected to span ≥ 2 midnights.';
         }
       } else if (hasSocial) {
         status = 'Observation Status';
@@ -6312,7 +6622,12 @@
             status = 'Observation Status';
             confidence = 'Borderline — Review';
             auditRisk = 'Moderate';
-            borderline = 'PAWSS ≥ 4 indicates high risk of severe/complicated alcohol withdrawal even without active symptoms. Escalate to Observation review with withdrawal prophylaxis / symptom-triggered monitoring (CIWA-Ar, mMINDS, or BAWS).';
+            borderline = 'PAWSS ≥ 4 indicates high risk of severe/complicated alcohol withdrawal even without active symptoms. Escalate to Observation review with withdrawal prophylaxis / symptom-triggered monitoring (CIWA-Ar, mMINDS, or BAWS) and low threshold to admit.';
+          } else if (status === 'Observation Status') {
+            status = 'Inpatient Admission';
+            confidence = 'Moderate Confidence';
+            auditRisk = 'Moderate';
+            borderline = `PAWSS ${pawssScore}/10 (≥ 4) combined with active clinical/observation risk backs Inpatient Admission for severe/complicated alcohol withdrawal prophylaxis and monitoring (CIWA-Ar, mMINDS, or BAWS).`;
           } else {
             borderline = (borderline ? borderline + ' ' : '') + `PAWSS ${pawssScore}/10 (≥ 4): Elevated withdrawal-monitoring and prophylaxis risk during ${status.toLowerCase()}.`;
           }
@@ -6464,6 +6779,29 @@
         lines.push('');
       }
 
+      const jFwd = (res.dx.id === 'aki' && typeof computeAkiFwd === 'function') ? computeAkiFwd() : null;
+      if (jFwd) {
+        const fwdParts = [
+          `Measured Na+ ${jFwd.naRaw.toFixed(1)} mEq/L`,
+          `Glucose ${jFwd.gluc.toFixed(0)} mg/dL${jFwd.glucAssumed ? ' (assumed)' : ''}`,
+          `Corrected Na+ (Katz 1.6) ${jFwd.corrNaKatz.toFixed(1)} mEq/L` + (jFwd.corrNaHillier !== null ? ` [Hillier 2.4: ${jFwd.corrNaHillier.toFixed(1)}]` : ''),
+          `Effective Osm ${jFwd.effOsm.toFixed(0)} mOsm/kg` + (jFwd.calcOsm !== null ? ` / Calc Serum Osm ${jFwd.calcOsm.toFixed(0)} mOsm/kg` : ''),
+          ...(jFwd.deficitL !== null ? [`Free Water Deficit ${jFwd.deficitL.toFixed(2)} L (TBW ${jFwd.tbw.toFixed(2)}, ${jFwd.wt} kg, target Na+ ${jFwd.targetNa})`] : [])
+        ];
+        lines.push(`OSMOLALITY & FREE WATER DEFICIT (sex-neutral): ${fwdParts.join('; ')}.`);
+        if (jFwd.deficitL !== null && jFwd.deficitL > 0) {
+          lines.push('  (Target safe Na+ correction ≤ 8–10 mEq/L per 24h for chronic dysnatremia; account for ongoing free water losses.)');
+        }
+        lines.push('');
+      }
+      const jQtc = (typeof computeQtcValues === 'function') ? computeQtcValues() : null;
+      if (jQtc) {
+        const nomoText = jQtc.aboveNomogram
+          ? `AT/ABOVE QT Nomogram risk line (approx. ${Math.round(jQtc.riskQt)} ms at ${Math.round(jQtc.hr)} bpm — elevated TdP risk)`
+          : `BELOW QT Nomogram risk line (approx. ${Math.round(jQtc.riskQt)} ms at ${Math.round(jQtc.hr)} bpm)`;
+        lines.push(`QTC & QT NOMOGRAM (sex-neutral): QT ${Math.round(jQtc.qt)} ms @ HR ${Math.round(jQtc.hr)} bpm | Rautaharju ${Math.round(jQtc.rautaharju)} ms, Fridericia ${Math.round(jQtc.fridericia)} ms, Bazett ${Math.round(jQtc.bazett)} ms, Framingham ${Math.round(jQtc.framingham)} ms, Hodges ${Math.round(jQtc.hodges)} ms | ${nomoText}.`);
+        lines.push('');
+      }
       lines.push('CLINICAL SEVERITY & INTENSITY:');
       const allClinical = [...res.triggeredInpFlags, ...res.triggeredObsFlags];
       if (allClinical.length > 0) {
@@ -6889,6 +7227,352 @@
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
+
+    // =========================================================================
+    //  v19: AKI / ELECTROLYTES — OSMOLALITY & GLUCOSE-CORRECTED FWD CALCULATOR
+    // =========================================================================
+    function computeAkiFwd() {
+      const naRaw = parseFloat((document.getElementById('fwd-na') || {}).value);
+      if (isNaN(naRaw) || naRaw <= 0) return null;
+      const glucEl = document.getElementById('fwd-gluc');
+      const glucRaw = glucEl && glucEl.value.trim() !== '' ? parseFloat(glucEl.value) : 100;
+      const gluc = isNaN(glucRaw) ? 100 : Math.max(0, glucRaw);
+      const glucAssumed = !glucEl || glucEl.value.trim() === '';
+      const bunEl = document.getElementById('fwd-bun');
+      const bunRaw = bunEl && bunEl.value.trim() !== '' ? parseFloat(bunEl.value) : null;
+      const bun = (bunRaw !== null && !isNaN(bunRaw) && bunRaw >= 0) ? bunRaw : null;
+      const wtEl = document.getElementById('fwd-wt');
+      const wtRaw = wtEl && wtEl.value.trim() !== '' ? parseFloat(wtEl.value) : null;
+      const wt = (wtRaw !== null && !isNaN(wtRaw) && wtRaw > 0) ? wtRaw : null;
+      const targetEl = document.getElementById('fwd-target-na');
+      const targetRaw = targetEl && targetEl.value.trim() !== '' ? parseFloat(targetEl.value) : 140;
+      const targetNa = (!isNaN(targetRaw) && targetRaw > 0) ? targetRaw : 140;
+      const tbwEl = document.getElementById('fwd-tbw');
+      const tbw = tbwEl ? parseFloat(tbwEl.value) || 0.60 : 0.60;
+
+      const deltaG = Math.max(0, (gluc - 100) / 100);
+      const corrNaKatz = naRaw + 1.6 * deltaG;
+      const corrNaHillier = gluc >= 400 ? (naRaw + 2.4 * deltaG) : null;
+      const effOsm = (2 * naRaw) + (gluc / 18);
+      const calcOsm = bun !== null ? (effOsm + (bun / 2.8)) : null;
+
+      let deficitL = null;
+      if (wt !== null) {
+        deficitL = corrNaKatz > targetNa ? (tbw * wt * ((corrNaKatz / targetNa) - 1)) : 0;
+      }
+
+      return { naRaw, gluc, glucAssumed, bun, wt, targetNa, tbw, corrNaKatz, corrNaHillier, effOsm, calcOsm, deficitL };
+    }
+
+    function renderAkiFwdVisibility() {
+      const card = document.getElementById('aki-fwd-card');
+      if (!card) return;
+      if (state.selectedDxId === 'aki') {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    function updateAkiFwd() {
+      renderAkiFwdVisibility();
+      const res = computeAkiFwd();
+      const resBox = document.getElementById('aki-fwd-results');
+      const alertBox = document.getElementById('aki-fwd-alert');
+      if (!res) {
+        if (resBox) resBox.classList.add('hidden');
+        if (alertBox) alertBox.classList.add('hidden');
+        if (typeof recalculate === 'function') recalculate();
+        return;
+      }
+      if (resBox) resBox.classList.remove('hidden');
+
+      const corrEl = document.getElementById('fwd-out-corr-na');
+      if (corrEl) corrEl.textContent = `${res.corrNaKatz.toFixed(1)} mEq/L`;
+
+      const hillierEl = document.getElementById('fwd-out-hillier');
+      if (hillierEl) {
+        if (res.corrNaHillier !== null) {
+          hillierEl.textContent = `Hillier (2.4): ${res.corrNaHillier.toFixed(1)}`;
+          hillierEl.classList.remove('hidden');
+        } else {
+          hillierEl.classList.add('hidden');
+        }
+      }
+
+      const effEl = document.getElementById('fwd-out-eff-osm');
+      if (effEl) effEl.textContent = `${res.effOsm.toFixed(0)} mOsm/kg`;
+
+      const calcEl = document.getElementById('fwd-out-calc-osm');
+      if (calcEl) calcEl.textContent = res.calcOsm !== null ? `${res.calcOsm.toFixed(0)} mOsm/kg` : 'Enter BUN';
+
+      const defEl = document.getElementById('fwd-out-deficit');
+      if (defEl) defEl.textContent = res.deficitL !== null ? `${res.deficitL.toFixed(2)} L` : 'Enter kg';
+
+      const notes = [];
+      if (res.corrNaKatz > 155 || res.corrNaKatz < 125) {
+        notes.push(`Severe corrected dysnatremia (${res.corrNaKatz.toFixed(1)} mEq/L) — supports Inpatient Admission with q2–4h Na⁺ monitoring.`);
+      } else if (res.corrNaKatz > 145 || res.corrNaKatz < 130) {
+        notes.push(`Moderate corrected dysnatremia (${res.corrNaKatz.toFixed(1)} mEq/L).`);
+      }
+      if (res.effOsm >= 300) {
+        notes.push(`Hypertonicity (effective Osm ${res.effOsm.toFixed(0)} mOsm/kg).`);
+      }
+      if (res.deficitL !== null && res.deficitL > 0) {
+        notes.push(`Safe correction cap: ≤ 8–10 mEq/L per 24h for chronic dysnatremia to prevent cerebral edema / ODS (adjust for ongoing urinary/insensible losses).`);
+      } else if (res.glucAssumed && res.naRaw > 145) {
+        notes.push(`Assumed glucose 100 mg/dL — enter actual serum glucose for Katz correction.`);
+      }
+
+      if (alertBox) {
+        if (notes.length > 0) {
+          alertBox.textContent = notes.join(' ');
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+      if (typeof recalculate === 'function') recalculate();
+    }
+
+    function resetAkiFwd() {
+      ['fwd-na', 'fwd-gluc', 'fwd-bun', 'fwd-wt'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const targetEl = document.getElementById('fwd-target-na');
+      if (targetEl) targetEl.value = '140';
+      const tbwEl = document.getElementById('fwd-tbw');
+      if (tbwEl) tbwEl.value = '0.60';
+      updateAkiFwd();
+    }
+
+
+    // =========================================================================
+    //  v21: UNIVERSAL QTc CALCULATOR & QT NOMOGRAM (Chan et al., QJM 2007)
+    // =========================================================================
+    const QT_NOMOGRAM_POINTS = [
+      [30, 555], [40, 530], [50, 505], [60, 485], [70, 465],
+      [80, 445], [90, 430], [100, 415], [104, 408],
+      [110, 400], [120, 385], [130, 370], [140, 360], [150, 350]
+    ];
+
+    function getNomogramRiskQt(hr) {
+      if (hr <= QT_NOMOGRAM_POINTS[0][0]) return QT_NOMOGRAM_POINTS[0][1];
+      const last = QT_NOMOGRAM_POINTS[QT_NOMOGRAM_POINTS.length - 1];
+      if (hr >= last[0]) return last[1];
+      for (let i = 0; i < QT_NOMOGRAM_POINTS.length - 1; i++) {
+        const [h1, q1] = QT_NOMOGRAM_POINTS[i];
+        const [h2, q2] = QT_NOMOGRAM_POINTS[i + 1];
+        if (hr >= h1 && hr <= h2) {
+          const t = (hr - h1) / (h2 - h1);
+          return q1 + t * (q2 - q1);
+        }
+      }
+      return 485;
+    }
+
+    function computeQtcValues() {
+      const qtEl = document.getElementById('qtc-qt-input');
+      const hrEl = document.getElementById('qtc-hr-input');
+      if (!qtEl || !hrEl) return null;
+      const qt = parseFloat(qtEl.value);
+      const hr = parseFloat(hrEl.value);
+      if (isNaN(qt) || isNaN(hr) || qt <= 0 || hr <= 0) return null;
+      const rr = 60 / hr; // seconds
+      const bazett = qt / Math.sqrt(rr);
+      const fridericia = qt / Math.cbrt(rr);
+      const framingham = qt + 154 * (1 - rr);
+      const hodges = qt + 1.75 * (hr - 60);
+      const rautaharju = qt * (120 + hr) / 180;
+      const formulaSel = document.getElementById('qtc-formula-select');
+      const primaryKey = formulaSel ? formulaSel.value : 'rautaharju';
+      const primaryMap = { rautaharju, bazett, fridericia, framingham, hodges };
+      const primaryLabelMap = { rautaharju: 'Rautaharju', bazett: 'Bazett', fridericia: 'Fridericia', framingham: 'Framingham', hodges: 'Hodges' };
+      const riskQt = getNomogramRiskQt(hr);
+      const aboveNomogram = qt >= riskQt;
+      const extrapolated = hr > 104 || hr < 30;
+      return {
+        qt, hr, rr, rautaharju, bazett, fridericia, framingham, hodges,
+        primaryKey, primaryVal: primaryMap[primaryKey] || rautaharju,
+        primaryLabel: primaryLabelMap[primaryKey] || 'Rautaharju',
+        riskQt, aboveNomogram, extrapolated
+      };
+    }
+
+    function toggleQtcPanel() {
+      const panel = document.getElementById('qtc-panel');
+      const btn = document.getElementById('qtc-toggle-btn');
+      if (!panel) return;
+      const willShow = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willShow);
+      if (btn) btn.textContent = willShow ? 'Hide QTc / Nomogram' : 'Open QTc / Nomogram';
+      if (willShow) renderQtNomogram(computeQtcValues());
+    }
+
+    function resetQtcPanel() {
+      const qtEl = document.getElementById('qtc-qt-input');
+      const hrEl = document.getElementById('qtc-hr-input');
+      if (qtEl) qtEl.value = '';
+      if (hrEl) hrEl.value = '';
+      updateQtcPanel();
+    }
+
+    function renderQtNomogram(res) {
+      const svg = document.getElementById('qt-nomogram-svg');
+      if (!svg) return;
+      const W = 520, H = 270;
+      const padL = 48, padR = 16, padT = 14, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minHR = 30, maxHR = 150;
+      const minQT = 250, maxQT = 700;
+      const xOf = hr => padL + ((Math.max(minHR, Math.min(maxHR, hr)) - minHR) / (maxHR - minHR)) * plotW;
+      const yOf = qt => padT + plotH - ((Math.max(minQT, Math.min(maxQT, qt)) - minQT) / (maxQT - minQT)) * plotH;
+
+      let parts = [];
+      // Background
+      parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>`);
+
+      // At-risk shaded polygon above nomogram curve
+      const areaPts = QT_NOMOGRAM_POINTS.map(([h, q]) => `${xOf(h).toFixed(1)},${yOf(q).toFixed(1)}`).join(' ');
+      parts.push(`<polygon points="${xOf(30).toFixed(1)},${padT} ${areaPts} ${xOf(150).toFixed(1)},${padT}" fill="rgba(225,29,72,0.10)" />`);
+
+      // Grid lines
+      for (let h = 30; h <= 150; h += 15) {
+        const x = xOf(h).toFixed(1);
+        parts.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`);
+        parts.push(`<text x="${x}" y="${padT + plotH + 13}" text-anchor="middle" font-size="9.5" fill="#64748b">${h}</text>`);
+      }
+      for (let q = 250; q <= 700; q += 50) {
+        const y = yOf(q).toFixed(1);
+        parts.push(`<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`);
+        parts.push(`<text x="${padL - 6}" y="${Number(y) + 3}" text-anchor="end" font-size="9.5" fill="#64748b">${q}</text>`);
+      }
+
+      // Axis labels
+      parts.push(`<text x="${padL + plotW / 2}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Heart Rate (bpm)</text>`);
+      parts.push(`<text x="13" y="${padT + plotH / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155" transform="rotate(-90 13 ${padT + plotH / 2})">QT Interval (ms)</text>`);
+
+      // Zone labels
+      parts.push(`<text x="${xOf(102).toFixed(1)}" y="${yOf(640).toFixed(1)}" font-size="10" font-weight="700" fill="#be123c" opacity="0.85">AT RISK FOR TdP</text>`);
+      parts.push(`<text x="${xOf(52).toFixed(1)}" y="${yOf(325).toFixed(1)}" font-size="10" font-weight="700" fill="#047857" opacity="0.8">BELOW RISK LINE</text>`);
+
+      // Bazett QTc = 500 ms dotted reference curve
+      const bPts = [];
+      for (let h = 30; h <= 150; h += 5) {
+        const bQt = 500 * Math.sqrt(60 / h);
+        if (bQt <= maxQT + 20) bPts.push(`${xOf(h).toFixed(1)},${yOf(bQt).toFixed(1)}`);
+      }
+      parts.push(`<polyline points="${bPts.join(' ')}" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="2,3" opacity="0.85"/>`);
+
+      // Chan et al. QT Nomogram curve — solid 30–104 bpm, dashed extrapolated >104 bpm
+      const solidPts = QT_NOMOGRAM_POINTS.filter(([h]) => h <= 104).map(([h, q]) => `${xOf(h).toFixed(1)},${yOf(q).toFixed(1)}`).join(' ');
+      const dashPts = QT_NOMOGRAM_POINTS.filter(([h]) => h >= 104).map(([h, q]) => `${xOf(h).toFixed(1)},${yOf(q).toFixed(1)}`).join(' ');
+      parts.push(`<polyline points="${solidPts}" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+      parts.push(`<polyline points="${dashPts}" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round"/>`);
+
+      // Plotted user point
+      if (res) {
+        const px = xOf(res.hr);
+        const py = yOf(res.qt);
+        const color = res.aboveNomogram ? '#e11d48' : '#059669';
+        const ring = res.aboveNomogram ? 'rgba(225,29,72,0.28)' : 'rgba(5,150,105,0.24)';
+        parts.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="${color}" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>`);
+        parts.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${color}" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>`);
+        parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="${ring}"/>`);
+        parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-width="2"/>`);
+        const lblX = px > W - 130 ? px - 8 : px + 8;
+        const anchor = px > W - 130 ? 'end' : 'start';
+        const lblY = py < padT + 20 ? py + 15 : py - 9;
+        parts.push(`<text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="700" fill="${color}">(${Math.round(res.hr)} bpm, ${Math.round(res.qt)} ms)</text>`);
+      }
+
+      svg.innerHTML = parts.join('');
+    }
+
+    function updateQtcPanel() {
+      const res = computeQtcValues();
+      const pill = document.getElementById('qtc-status-pill');
+      const clearBtn = document.getElementById('qtc-clear-btn');
+      const rrLine = document.getElementById('qtc-rr-line');
+      const alertBox = document.getElementById('qtc-alert-box');
+      const keys = ['rautaharju', 'fridericia', 'bazett', 'framingham', 'hodges'];
+
+      if (!res) {
+        keys.forEach(k => {
+          const out = document.getElementById(`qtc-out-${k}`);
+          const box = document.getElementById(`qtc-box-${k}`);
+          if (out) out.textContent = '—';
+          if (box) box.className = k === 'rautaharju' ? 'col-span-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2' : 'p-2.5 rounded-lg bg-slate-50 border border-slate-200';
+        });
+        if (pill) {
+          pill.textContent = 'Not entered';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (rrLine) rrLine.textContent = 'Enter QT (ms) and HR (bpm) to compute QTc and plot on the nomogram.';
+        if (alertBox) alertBox.classList.add('hidden');
+        renderQtNomogram(null);
+        if (typeof recalculate === 'function') recalculate();
+        return;
+      }
+
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      keys.forEach(k => {
+        const out = document.getElementById(`qtc-out-${k}`);
+        const box = document.getElementById(`qtc-box-${k}`);
+        if (out) out.textContent = `${Math.round(res[k])} ms`;
+        if (box) {
+          const span = k === 'rautaharju' ? 'col-span-2 flex items-center justify-between gap-2 ' : '';
+          box.className = k === res.primaryKey
+            ? span + 'p-2.5 rounded-lg bg-brand-50 border-2 border-brand-500'
+            : span + 'p-2.5 rounded-lg bg-slate-50 border border-slate-200';
+        }
+      });
+
+      if (rrLine) {
+        rrLine.textContent = `RR = ${(res.rr * 1000).toFixed(0)} ms (${res.rr.toFixed(2)} s) · Nomogram threshold at ${Math.round(res.hr)} bpm ≈ ${Math.round(res.riskQt)} ms${res.extrapolated ? ' (extrapolated)' : ''}.`;
+      }
+
+      const highRisk = res.aboveNomogram || res.primaryVal >= 500;
+      const borderline = !highRisk && res.primaryVal >= 470;
+      if (pill) {
+        if (res.aboveNomogram) {
+          pill.textContent = `${res.primaryLabel} ${Math.round(res.primaryVal)} ms · Above Nomogram`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+        } else if (res.primaryVal >= 500) {
+          pill.textContent = `${res.primaryLabel} ${Math.round(res.primaryVal)} ms · ≥500 ms`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+        } else if (borderline) {
+          pill.textContent = `${res.primaryLabel} ${Math.round(res.primaryVal)} ms · Borderline`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        } else {
+          pill.textContent = `${res.primaryLabel} ${Math.round(res.primaryVal)} ms · Below Nomogram`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        }
+      }
+
+      if (alertBox) {
+        if (highRisk) {
+          alertBox.className = 'text-[11px] font-medium rounded-lg px-3 py-2 border leading-snug bg-rose-50 border-rose-200 text-rose-900';
+          alertBox.textContent = res.aboveNomogram
+            ? `Elevated TdP risk: (${Math.round(res.hr)} bpm, ${Math.round(res.qt)} ms) plots ON/ABOVE the QT Nomogram risk line${res.extrapolated ? ' (extrapolated >104 bpm)' : ''}. Recommend continuous cardiac telemetry, check/replete K⁺ & Mg²⁺, avoid/hold QT-prolonging meds, and repeat ECG.`
+            : `Elevated TdP risk: ${res.primaryLabel} QTc ${Math.round(res.primaryVal)} ms (≥ 500 ms). Even below the nomogram line, review K⁺/Mg²⁺, QT-prolonging meds, and telemetry monitoring.`;
+          alertBox.classList.remove('hidden');
+        } else if (borderline) {
+          alertBox.className = 'text-[11px] font-medium rounded-lg px-3 py-2 border leading-snug bg-amber-50 border-amber-200 text-amber-900';
+          alertBox.textContent = `Borderline prolonged ${res.primaryLabel} QTc (${Math.round(res.primaryVal)} ms), below the QT Nomogram line. Verify K⁺/Mg²⁺ and avoid stacking QT-prolonging medications.`;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+
+      renderQtNomogram(res);
+      if (typeof recalculate === 'function') recalculate();
+    }
+
     // Boot
     window.addEventListener('DOMContentLoaded', init);
     // Register Service Worker for offline PWA support (only over HTTP/HTTPS)
@@ -6934,7 +7618,7 @@
     // =========================================================================
     //  v13: RANDOM NON-PHI CASE CODE, FOLLOW-UP LOOKUP & OPTIONAL SHEET SYNC
     // =========================================================================
-    const APP_VERSION = 'v18';
+    const APP_VERSION = 'v22';
     const CASE_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // excludes 0, O, 1, I, L
     const WEBHOOK_URL_KEY = 'ed_cds_webhook_url';
     const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw18-oGLva0bZzDcrlD_4_ewktaNWV4_Sd_PH1JmEsFb0NwMsjuBviAlK8HTZBjs2_k/exec';
