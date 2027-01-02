@@ -7369,7 +7369,7 @@
     //  v21: UNIVERSAL QTc CALCULATOR & QT NOMOGRAM (Chan et al., QJM 2007)
     // =========================================================================
     const QT_NOMOGRAM_POINTS = [
-      [30, 510], [40, 500], [50, 490], [60, 480], [70, 465],
+      [30, 485], [40, 485], [50, 485], [60, 485], [70, 465],
       [80, 445], [90, 428], [100, 412], [104, 406],
       [110, 398], [120, 385], [130, 372], [140, 360], [150, 350]
     ];
@@ -7443,7 +7443,7 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const minHR = 30, maxHR = 150;
-      const minQT = 250, maxQT = 700;
+      const minQT = 250, maxQT = 750;
       const xOf = hr => padL + ((Math.max(minHR, Math.min(maxHR, hr)) - minHR) / (maxHR - minHR)) * plotW;
       const yOf = qt => padT + plotH - ((Math.max(minQT, Math.min(maxQT, qt)) - minQT) / (maxQT - minQT)) * plotH;
 
@@ -7461,7 +7461,7 @@
         parts.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`);
         parts.push(`<text x="${x}" y="${padT + plotH + 13}" text-anchor="middle" font-size="9.5" fill="#64748b">${h}</text>`);
       }
-      for (let q = 250; q <= 700; q += 50) {
+      for (let q = 250; q <= 750; q += 50) {
         const y = yOf(q).toFixed(1);
         parts.push(`<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`);
         parts.push(`<text x="${padL - 6}" y="${Number(y) + 3}" text-anchor="end" font-size="9.5" fill="#64748b">${q}</text>`);
@@ -7793,7 +7793,7 @@
     // =========================================================================
     //  v13: RANDOM NON-PHI CASE CODE, FOLLOW-UP LOOKUP & OPTIONAL SHEET SYNC
     // =========================================================================
-    const APP_VERSION = 'v25';
+    const APP_VERSION = 'v27';
     const CASE_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // excludes 0, O, 1, I, L
     const WEBHOOK_URL_KEY = 'ed_cds_webhook_url';
     const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw18-oGLva0bZzDcrlD_4_ewktaNWV4_Sd_PH1JmEsFb0NwMsjuBviAlK8HTZBjs2_k/exec';
