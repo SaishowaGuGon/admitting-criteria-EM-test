@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ed-disposition-cds-v22';
+const CACHE_NAME = 'ed-disposition-cds-v23';
 const SHELL_ASSETS = [
   './',
   './index.html',

@@ -873,13 +873,20 @@
                 <i data-lucide="file-text" class="w-4 h-4 text-brand-700"></i>
                 <h4 class="text-xs sm:text-sm font-bold text-slate-900">Clinical Justification Note</h4>
               </div>
-              <button type="button" onclick="copyJustificationNote()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition-colors shadow-sm">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy Note</span>
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="copyPlainAPOnly()"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+                  <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
+                  <span>Copy A&amp;P</span>
+                </button>
+                <button type="button" onclick="copyJustificationNote()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition-colors shadow-sm">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy Note</span>
+                </button>
+              </div>
             </div>
-            <textarea id="justification-note" rows="8" readonly
+            <textarea id="justification-note" rows="12" readonly
               class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500 resize-y"></textarea>
             <p class="text-[11px] text-slate-400 mt-1.5">Auto-generated for ED/UM documentation review. Edit directly in EHR after verifying clinical facts.</p>
           </div>
@@ -6850,6 +6857,9 @@
         lines.push(`NOTE: ${res.borderline}`);
       }
       lines.push('');
+      lines.push('PLAIN-LANGUAGE ASSESSMENT & PLAN:');
+      lines.push(buildPlainLanguageAP(res));
+      lines.push('');
       lines.push(`Ref: ${res.sc.citation}`);
       if (state.caseCode) lines.push(`CDS Ref: ${state.caseCode}`);
       return lines.join('\n');
@@ -7573,6 +7583,140 @@
       if (typeof recalculate === 'function') recalculate();
     }
 
+
+    // =========================================================================
+    //  v23: OFFLINE PLAIN-LANGUAGE ASSESSMENT & PLAN SYNTHESIZER (NO PHI)
+    // =========================================================================
+    function buildPlainLanguageAP(res) {
+      const dxName = res.dx.name;
+      const agePart = state.patientAge !== null ? `${state.patientAge}-year-old patient` : 'Patient';
+      const cfsInfo = state.cfsScore !== null ? (CFS_LEVELS.find(l => l.score === state.cfsScore) || null) : null;
+
+      // Assessment sentences
+      const assess = [];
+      let lead = `${agePart} presenting for evaluation of ${dxName}`;
+      if (cfsInfo) {
+        lead += ` with baseline frailty status of ${cfsInfo.label} (CFS ${state.cfsScore})`;
+      }
+      lead += '.';
+      assess.push(lead);
+
+      assess.push(`Risk stratification using ${res.sc.scoringSystem} yields ${res.scoreDisplay} (${res.interp.tier}).`);
+
+      // Summarize checked items on checkbox-based scales
+      if (res.sc.scoreType === 'checkbox' && Array.isArray(res.sc.scoreItems)) {
+        const vals = getDxScores(getScaleKey(res.dx.id, res.sc.id));
+        const checked = res.sc.scoreItems.filter(it => !!vals[it.id]).map(it => it.label.replace(/\s*\([^)]*\)$/, '').trim());
+        if (checked.length > 0) {
+          assess.push(`Key positive criteria include: ${checked.join(', ')}.`);
+        }
+      }
+
+      // Red flags / clinical severity
+      const allClinical = [...res.triggeredInpFlags, ...res.triggeredObsFlags];
+      if (allClinical.length > 0) {
+        const flagNames = allClinical.map(f => f.label.replace(/\s*\([^)]*\)$/, '').trim());
+        assess.push(`Active clinical intensity/severity factors: ${flagNames.join('; ')}.`);
+      }
+
+      // Osmolality & Free Water Deficit (AKI/Electrolytes)
+      const jFwd = (res.dx.id === 'aki' && typeof computeAkiFwd === 'function') ? computeAkiFwd() : null;
+      if (jFwd) {
+        let osmSentence = `On electrolyte evaluation, measured Na+ is ${jFwd.naRaw.toFixed(1)} mEq/L with glucose-corrected Na+ of ${jFwd.corrNaKatz.toFixed(1)} mEq/L (Katz 1.6${jFwd.corrNaHillier !== null ? `, Hillier 2.4: ${jFwd.corrNaHillier.toFixed(1)}` : ''}) and effective osmolality of ${jFwd.effOsm.toFixed(0)} mOsm/kg`;
+        if (jFwd.calcOsm !== null) osmSentence += ` (calculated serum osmolality ${jFwd.calcOsm.toFixed(0)} mOsm/kg)`;
+        if (jFwd.deficitL !== null && jFwd.deficitL > 0) {
+          osmSentence += `, corresponding to an estimated free water deficit of ${jFwd.deficitL.toFixed(2)} L (target Na+ ${jFwd.targetNa} mEq/L)`;
+        }
+        osmSentence += '.';
+        assess.push(osmSentence);
+      }
+
+      // QTc & QT Nomogram
+      const jQtc = (typeof computeQtcValues === 'function') ? computeQtcValues() : null;
+      if (jQtc) {
+        const nomoPhrase = jQtc.aboveNomogram
+          ? 'plots at or above the Chan/Isbister QT Nomogram risk line, indicating elevated Torsades de Pointes risk'
+          : 'plots below the Chan/Isbister QT Nomogram risk line';
+        assess.push(`ECG repolarization shows QT ${Math.round(jQtc.qt)} ms at HR ${Math.round(jQtc.hr)} bpm (Rautaharju QTc ${Math.round(jQtc.rautaharju)} ms, Fridericia ${Math.round(jQtc.fridericia)} ms, Bazett ${Math.round(jQtc.bazett)} ms), which ${nomoPhrase}.`);
+      }
+
+      // Universal PAWSS
+      const jPawss = getPawssScore();
+      if (jPawss !== null && jPawss >= 4) {
+        assess.push(`Alcohol withdrawal screening is high risk (PAWSS ${jPawss}/10 ≥ 4), indicating elevated likelihood of severe or complicated withdrawal.`);
+      }
+
+      // Social barriers
+      if (res.triggeredSocial.length > 0) {
+        assess.push(`Safe-discharge barriers identified: ${res.triggeredSocial.map(s => s.label).join('; ')}.`);
+      }
+
+      // Plan sentences
+      const plan = [];
+      if (res.status === 'Inpatient Admission') {
+        if (res.tm === 'ge2') {
+          plan.push(`Recommend Inpatient Admission because active hospital-level medical care is reasonably expected to span at least 2 midnights.`);
+        } else if (res.tm === 'lt2_exception') {
+          plan.push(`Recommend Inpatient Admission under the CMS case-by-case Two-Midnight exception based on high acute risk and care intensity.`);
+        } else {
+          plan.push(`Recommend Inpatient Admission based on high-risk clinical severity criteria; clarify expected length of stay and document medical necessity or Two-Midnight exception rationale.`);
+        }
+        const actions = [];
+        if ((jQtc && (jQtc.aboveNomogram || jQtc.primaryVal >= 500)) || res.dx.id === 'qtc' || res.triggeredInpFlags.some(f => /tele|ecg/i.test(f.id))) {
+          actions.push('maintain continuous cardiac telemetry, optimize K+/Mg2+, and hold offending QT-prolonging agents');
+        }
+        if (jFwd && jFwd.deficitL !== null && jFwd.deficitL > 0) {
+          actions.push('replete free water cautiously targeting ≤ 8–10 mEq/L Na+ correction per 24 hours with serial BMPs');
+        }
+        if (jPawss !== null && jPawss >= 4) {
+          actions.push('initiate alcohol withdrawal prophylaxis and symptom-triggered monitoring (CIWA-Ar, mMINDS, or BAWS)');
+        }
+        if (res.triggeredSocial.length > 0 || state.medicarePlacement) {
+          actions.push('engage Case Management / Social Work early for safe disposition planning');
+        }
+        if (actions.length > 0) {
+          plan.push(`Key inpatient actions: ${actions.join('; ')}.`);
+        }
+        if (state.medicarePlacement) {
+          const checkedNeeds = PLACEMENT_NECESSITY_ITEMS.filter(it => (state.placementNecessities || {})[it.id]);
+          if (checkedNeeds.length > 0) {
+            plan.push(`Medicare SNF/placement guardrail is active; inpatient necessity rests on active hospital-level care (${checkedNeeds.map(n => n.label).join('; ')}), not placement alone.`);
+          } else {
+            plan.push(`Note: Placement need alone does not establish inpatient status under Medicare rules; document specific active hospital-level needs.`);
+          }
+        }
+      } else if (res.status === 'Observation Status') {
+        plan.push(`Recommend Observation Status for monitored ED/hospital reassessment, targeted IV therapies, and serial diagnostics or lab/ECG trending.`);
+        const obsActions = [];
+        if (jPawss !== null && jPawss >= 4) obsActions.push('start withdrawal prophylaxis and close symptom-triggered scoring');
+        if (jQtc && (jQtc.aboveNomogram || jQtc.primaryVal >= 470)) obsActions.push('check/replete K+/Mg2+, review QT-prolonging meds, and obtain repeat ECG');
+        if (res.triggeredSocial.length > 0) obsActions.push('coordinate Social Work / Care Management support');
+        if (obsActions.length > 0) plan.push(`During observation: ${obsActions.join('; ')}.`);
+        plan.push(`Escalate to Inpatient Admission if symptoms persist, repeat scores/labs worsen, or hospital-level care is expected to span ≥ 2 midnights.`);
+      } else {
+        plan.push(`Patient appears appropriate for Discharge Home based on low acute risk, reassuring objective criteria, and absence of red flags.`);
+        plan.push(`Provide clear return precautions, medication reconciliation, and timely outpatient follow-up.`);
+      }
+
+      if (cfsInfo && state.cfsScore >= 7) {
+        plan.push(`Given high baseline frailty (CFS ${state.cfsScore}), confirm caregiver support, code status, and goals-of-care alignment.`);
+      }
+
+      return `Assessment: ${assess.join(' ')}\nPlan: ${plan.join(' ')}`;
+    }
+
+    function copyPlainAPOnly() {
+      const res = evaluateCase();
+      const apText = buildPlainLanguageAP(res);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(apText).then(() => showToast('Plain-language A&P copied!')).catch(() => {
+          showToast('Use Copy Note to copy A&P.');
+        });
+      } else {
+        showToast('Use Copy Note to copy A&P.');
+      }
+    }
+
     // Boot
     window.addEventListener('DOMContentLoaded', init);
     // Register Service Worker for offline PWA support (only over HTTP/HTTPS)
@@ -7618,7 +7762,7 @@
     // =========================================================================
     //  v13: RANDOM NON-PHI CASE CODE, FOLLOW-UP LOOKUP & OPTIONAL SHEET SYNC
     // =========================================================================
-    const APP_VERSION = 'v22';
+    const APP_VERSION = 'v23';
     const CASE_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // excludes 0, O, 1, I, L
     const WEBHOOK_URL_KEY = 'ed_cds_webhook_url';
     const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw18-oGLva0bZzDcrlD_4_ewktaNWV4_Sd_PH1JmEsFb0NwMsjuBviAlK8HTZBjs2_k/exec';
