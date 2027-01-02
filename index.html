@@ -468,7 +468,7 @@
               </div>
               <span id="cfs-status-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Not assessed</span>
             </div>
-            <div id="cfs-selector" class="flex flex-wrap gap-1.5"></div>
+            <div id="cfs-selector" class="w-full"></div>
             <p id="cfs-desc" class="text-[11px] text-slate-500 mt-1.5 leading-snug">Select the patient's usual baseline (2 weeks pre-illness) or leave unset. Ref: Rockwood et al., CMAJ 2005; v2.0 2020.</p>
           </div>
         </div>
@@ -561,7 +561,11 @@
                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-bold">5</span>
                 <h2 class="text-sm sm:text-base font-bold text-slate-900">Medicare Two-Midnight Check</h2>
               </div>
-              <span class="text-[11px] font-medium text-slate-500">42 CFR § 412.3</span>
+              <div class="flex items-center gap-2">
+                <span id="tm-mode-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200">Auto-inferred</span>
+                <button id="tm-reset-auto-btn" type="button" onclick="resetTwoMidnightAuto()" class="hidden text-[10px] font-semibold text-brand-700 hover:underline">Use Auto</button>
+                <span class="text-[11px] font-medium text-slate-500">42 CFR § 412.3</span>
+              </div>
             </div>
             <p class="text-xs text-slate-500 mb-3 ml-8">
               Expected duration of medically necessary hospital care (time starts with ED care; also applicable to Medicare Advantage under 42 CFR § 422.101(b)(2)).
@@ -591,6 +595,27 @@
                 </div>
                 <p class="text-[11px] leading-snug opacity-80">Expected rapid stabilization favors Observation or Discharge.</p>
               </button>
+            </div>
+            <p id="tm-auto-reason" class="text-[11px] text-slate-500 mt-2 ml-0 sm:ml-8 leading-snug"></p>
+
+            <!-- v15: Medicare + Needs SNF / Placement Guardrail -->
+            <div class="mt-3 pt-3 border-t border-slate-200/80 ml-0 sm:ml-8">
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="medicare-placement-toggle" type="checkbox" onchange="toggleMedicarePlacement(this.checked)"
+                  class="mt-0.5 custom-checkbox rounded border-slate-300" />
+                <span class="text-xs leading-snug">
+                  <strong class="text-slate-900">Medicare + Needs SNF / Placement</strong>
+                  <span class="block text-[11px] text-slate-500 mt-0.5">Flags 3-midnight SNF coverage risk (42 CFR § 409.30) and prompts defensible hospital-level medical-necessity documentation.</span>
+                </span>
+              </label>
+
+              <div id="medicare-placement-panel" class="hidden mt-2.5 p-3 rounded-xl border border-amber-200 bg-amber-50 space-y-2">
+                <div class="text-[11px] text-amber-900 leading-snug">
+                  <strong>Audit Guardrail (42 CFR § 412.3):</strong> Awaiting placement alone cannot justify an inpatient Two-Midnight attestation. Check any <strong>active hospital-level needs</strong> supporting ≥ 2 midnights:
+                </div>
+                <div id="placement-necessity-items" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+                <p id="placement-warning" class="text-[11px] font-semibold text-amber-900 leading-snug"></p>
+              </div>
             </div>
           </div>
 
@@ -644,7 +669,22 @@
 
               <!-- Optional De-Identified Case Tag -->
               <div class="pt-3 border-t border-slate-100">
-                <label for="case-tag" class="block text-[11px] font-semibold text-slate-600 mb-1">Optional De-Identified Case ID (No PHI)</label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="case-tag" class="block text-[11px] font-semibold text-slate-600">Random Case Code (No PHI)</label>
+                  <button type="button" onclick="rotateCaseCode(true)"
+                    class="text-[10px] font-semibold text-brand-700 hover:underline flex items-center gap-1" title="Generate a new random non-PHI ED-XXXXXX code">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                    New Code
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span id="active-case-code" class="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-800 tracking-wider tabular-nums select-all">ED------</span>
+                  <button type="button" onclick="jumpToFollowup(state.caseCode)"
+                    class="text-[10px] font-semibold px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900">
+                    Follow-Up →
+                  </button>
+                </div>
+                <label for="case-tag" class="block text-[11px] font-semibold text-slate-600 mb-1">Optional Shift Note / Tag (No PHI)</label>
                 <input id="case-tag" type="text" maxlength="24" placeholder="e.g., Shift-A-01 (no names/MRNs)"
                   class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
@@ -803,6 +843,108 @@
             <p>This prototype stores anonymized records strictly in your browser (<code class="px-1 py-0.5 bg-white border border-slate-200 rounded">localStorage</code>) and cannot transmit data to an external server from this preview.</p>
             <p>When deployed inside a <strong>HIPAA-compliant institutional environment</strong>, the exported JSON/CSV schema (<code class="px-1 py-0.5 bg-white border border-slate-200 rounded">dxId, score, redFlags, socialFactors, twoMidnight, toolRecommendation, actualOutcome, payerType</code>) maps cleanly to a relational table or FHIR <code class="px-1 py-0.5 bg-white border border-slate-200 rounded">QuestionnaireResponse</code> resource for quarterly UM calibration—identifying high-denial DRGs, adjusting borderline thresholds, and measuring 72-hour bounce-back safety against payer concordance.</p>
           </div>
+        </div>
+      </div>
+
+
+      <!-- v13: Follow-Up / Outcome Lookup by Case Code + Optional Google Sheet Sync -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Follow-Up Lookup Panel -->
+        <div class="lg:col-span-7 card-surface p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="search-check" class="w-4 h-4 text-brand-700"></i>
+                Log Outcome / Follow-Up by Code
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Look up an <span class="font-mono font-semibold">ED-XXXXXX</span> code locally or record a de-identified follow-up from another device.</p>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">NO PHI</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="followup-code-input" type="text" maxlength="12" placeholder="ED-XXXXXX"
+              oninput="handleFollowupCodeInput(this.value)"
+              class="flex-1 px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <button type="button" onclick="lookupFollowupCode()"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-brand-700 text-white hover:opacity-90 transition-all shrink-0">
+              Lookup Code
+            </button>
+          </div>
+
+          <div id="followup-lookup-result" class="hidden p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="followup-actual-dispo" class="block text-[11px] font-semibold text-slate-600 mb-1">Actual Disposition</label>
+              <select id="followup-actual-dispo" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Inpatient Admission">Inpatient Admission</option>
+                <option value="Observation Status">Observation Status</option>
+                <option value="Safe for Discharge">Safe for Discharge</option>
+                <option value="Left AMA / Transfer">Left AMA / Transfer</option>
+                <option value="Unknown / Pending">Unknown / Pending</option>
+              </select>
+            </div>
+            <div>
+              <label for="followup-status" class="block text-[11px] font-semibold text-slate-600 mb-1">Follow-Up / Outcome Status</label>
+              <select id="followup-status" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="No Change / Confirmed">No Change / Confirmed</option>
+                <option value="Upgraded to Inpatient">Upgraded to Inpatient</option>
+                <option value="Readmission / 72h Bounceback">Readmission / 72h Bounceback</option>
+                <option value="ED Return (≤ 30d)">ED Return (≤ 30d)</option>
+                <option value="Outpatient Follow-Up Completed">Outpatient Follow-Up Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="followup-notes" class="block text-[11px] font-semibold text-slate-600 mb-1">Optional Non-PHI Follow-Up Notes</label>
+            <input id="followup-notes" type="text" maxlength="160" placeholder="e.g., Upgraded for refractory hypoxia at 18h (no PHI)"
+              class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="flex items-center justify-end">
+            <button type="button" onclick="submitFollowup()"
+              class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-700 text-white hover:opacity-90 transition-all">
+              Save Follow-Up Row
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Google Sheet Webhook Sync Settings -->
+        <div class="lg:col-span-5 card-surface p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="sheet" class="w-4 h-4 text-brand-700"></i>
+              Google Sheet Sync (Optional)
+            </h3>
+            <span id="webhook-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Local Only</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Paste your deployed Google Apps Script Web App URL (<code class="px-1 py-0.5 bg-slate-100 rounded text-[10px]">.../exec</code>) to auto-append de-identified case &amp; follow-up rows. Leave blank to stay strictly local.
+          </p>
+          <div>
+            <label for="webhook-url-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Apps Script Web App URL</label>
+            <input id="webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="saveWebhookUrl()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-700 text-white hover:opacity-90 transition-all">
+              Save URL
+            </button>
+            <button type="button" onclick="clearWebhookUrl()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all">
+              Disable
+            </button>
+            <button id="webhook-flush-btn" type="button" onclick="flushSyncQueue()"
+              class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800 hover:opacity-90 transition-all">
+              Retry Queue (0)
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-snug">
+            Setup: Sheet → Extensions → Apps Script → paste <code class="font-mono">apps_script_webhook.txt</code> → Deploy as Web App → paste URL above. Offline rows queue automatically without blocking local logging.
+          </p>
         </div>
       </div>
 
@@ -5049,15 +5191,15 @@
     ];
 
     const CFS_LEVELS = [
-      { score: 1, label: 'Very Fit', desc: 'Active, energetic baseline; regularly exercises.' },
-      { score: 2, label: 'Well', desc: 'No active disease symptoms; occasionally active.' },
-      { score: 3, label: 'Managing Well', desc: 'Chronic conditions controlled; routine walking only.' },
-      { score: 4, label: 'Living with Very Mild Frailty', desc: 'Independent, but symptoms slow activities.' },
-      { score: 5, label: 'Living with Mild Frailty', desc: 'Needs help with complex IADLs (meds, shopping, finances).' },
-      { score: 6, label: 'Living with Moderate Frailty', desc: 'Needs help outside, with housework, stairs, or bathing.' },
-      { score: 7, label: 'Living with Severe Frailty', desc: 'Fully dependent for personal care; clinically stable.' },
-      { score: 8, label: 'Living with Very Severe Frailty', desc: 'Fully dependent; limited reserve to recover from minor illness.' },
-      { score: 9, label: 'Terminally Ill', desc: 'Approaching end of life (< 6 mo life expectancy).' }
+      { score: 1, label: 'Very Fit', shortDesc: 'robust, active, energetic', desc: 'Robust, active, energetic baseline; regularly exercises.' },
+      { score: 2, label: 'Well', shortDesc: 'no active disease symptoms, less fit', desc: 'No active disease symptoms; less fit than Very Fit.' },
+      { score: 3, label: 'Managing Well', shortDesc: 'medical problems controlled', desc: 'Medical problems are well controlled; not regularly active.' },
+      { score: 4, label: 'Very Mild Frailty', shortDesc: 'slowed or limited, not dependent', desc: 'Slowed or limited by symptoms, but not dependent on others.' },
+      { score: 5, label: 'Mild Frailty', shortDesc: 'needs help with finances, meds, or shopping', desc: 'Needs help with finances, medications, or shopping (IADLs).' },
+      { score: 6, label: 'Moderate Frailty', shortDesc: 'needs help with outside tasks, stairs, or bathing', desc: 'Needs help with outside tasks, stairs, housekeeping, or bathing.' },
+      { score: 7, label: 'Severe Frailty', shortDesc: 'completely dependent for personal care', desc: 'Completely dependent for personal care; clinically stable.' },
+      { score: 8, label: 'Very Severe Frailty', shortDesc: 'completely dependent, approaching end of life', desc: 'Completely dependent for personal care, approaching end of life.' },
+      { score: 9, label: 'Terminally Ill', shortDesc: 'life expectancy < 6 months, not otherwise frail', desc: 'Life expectancy < 6 months; not otherwise overtly frail.' }
     ];
 
     const PAWSS_ITEMS = [{"id": "intox_30d", "label": "Recently intoxicated or drunk (within past 30 days)", "pts": 1}, {"id": "rehab", "label": "Previous alcohol rehabilitation / treatment", "pts": 1}, {"id": "prev_aws", "label": "Previous episodes of alcohol withdrawal", "pts": 1}, {"id": "blackouts", "label": "Previous alcohol-related blackouts", "pts": 1}, {"id": "seizures", "label": "Previous alcohol withdrawal seizures", "pts": 1}, {"id": "dts", "label": "Previous delirium tremens (DTs)", "pts": 1}, {"id": "cns_dep", "label": "Combined alcohol with other CNS depressants / downers (past 90 days)", "pts": 1}, {"id": "other_sub", "label": "Combined alcohol with any other substance of abuse (past 90 days)", "pts": 1}, {"id": "bal_200", "label": "Blood alcohol level (BAL) ≥ 200 mg/dL on presentation", "pts": 1}, {"id": "autonomic", "label": "Evidence of increased autonomic activity (HR > 120, tremor, sweats, agitation, nausea)", "pts": 1}];
@@ -5150,33 +5292,43 @@
       const pill = document.getElementById('cfs-status-pill');
       const desc = document.getElementById('cfs-desc');
 
-      const btns = [
-        `<button type="button" onclick="setCfsScore(null)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${cur === null ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">Not assessed</button>`
-      ];
-      CFS_LEVELS.forEach(lvl => {
-        const active = cur === lvl.score;
-        const activeCls = lvl.score >= 7
-          ? 'bg-rose-700 text-white border-rose-700'
-          : lvl.score >= 5
-            ? 'bg-amber-600 text-white border-amber-600'
-            : 'bg-brand-700 text-white border-brand-700';
-        btns.push(`<button type="button" onclick="setCfsScore(${lvl.score})" title="${lvl.label}: ${lvl.desc}" class="w-8 py-1 rounded-lg text-xs font-bold border transition-all ${active ? activeCls : 'bg-white text-slate-700 border-slate-300 hover:border-brand-400 hover:bg-brand-50'}">${lvl.score}</button>`);
-      });
-      container.innerHTML = btns.join('');
+      const optionsHtml = [
+        `<option value="" ${cur === null ? 'selected' : ''}>Not assessed</option>`,
+        ...CFS_LEVELS.map(lvl =>
+          `<option value="${lvl.score}" ${cur === lvl.score ? 'selected' : ''}>${lvl.label} — ${lvl.shortDesc} (CFS ${lvl.score})</option>`
+        )
+      ].join('');
+
+      container.innerHTML = `
+        <div class="flex items-center gap-2 w-full">
+          <select id="cfs-select" aria-label="Clinical Frailty Scale baseline degree of frailty"
+            onchange="setCfsScore(this.value === '' ? null : Number(this.value))"
+            class="w-full px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-300 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+            ${optionsHtml}
+          </select>
+          ${cur !== null ? `<button type="button" onclick="setCfsScore(null)" class="shrink-0 text-[11px] font-semibold text-slate-500 hover:text-rose-600 px-1.5 py-1">Clear</button>` : ''}
+        </div>
+      `;
 
       if (cur === null) {
         pill.textContent = 'Not assessed';
         pill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
-        desc.textContent = "Select the patient's usual baseline (2 weeks pre-illness) or leave unset. Ref: Rockwood et al., CMAJ 2005; v2.0 2020.";
+        desc.innerHTML = "Select the patient's usual baseline (2 weeks pre-illness) or leave unset. Ref: Rockwood et al., <em>CMAJ</em> 2005; v2.0 2020.";
       } else {
         const meta = CFS_LEVELS.find(l => l.score === cur);
-        pill.textContent = `CFS ${cur}: ${meta.label}`;
-        pill.className = cur >= 7
-          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'
-          : cur >= 5
-            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800'
-            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        desc.textContent = `CFS ${cur} — ${meta.label}: ${meta.desc}`;
+        if (cur >= 7) {
+          pill.textContent = `${meta.label} (CFS ${cur})`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+          desc.innerHTML = `<span class="font-semibold text-rose-700">High frailty (CFS ${cur}):</span> ${meta.desc} Prompts goals-of-care &amp; caregiver review; bumps borderline Discharge to Observation.`;
+        } else if (cur >= 5) {
+          pill.textContent = `${meta.label} (CFS ${cur})`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+          desc.innerHTML = `<span class="font-semibold text-amber-800">Reduced reserve (CFS ${cur}):</span> ${meta.desc} Flags borderline Discharge for Observation review.`;
+        } else {
+          pill.textContent = `${meta.label} (CFS ${cur})`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          desc.innerHTML = `<span class="font-semibold text-emerald-700">${meta.label} (CFS ${cur}):</span> ${meta.desc} No baseline frailty escalation.`;
+        }
       }
     }
 
@@ -5339,6 +5491,7 @@
     // =========================================================================
     let state = {
       activeTab: 'evaluate',
+      caseCode: '',
       selectedDxId: 'cap',
       activeScaleId: {},
       patientAge: null,
@@ -5349,7 +5502,10 @@
       scoreValues: {},    // keyed by dxId -> { itemId: number/bool }
       redFlags: {},       // keyed by dxId -> { flagId: bool }
       socialFlags: {},    // { socialId: bool }
-      twoMidnight: 'lt2', // 'ge2' | 'lt2_exception' | 'lt2'
+      twoMidnight: 'lt2',
+      twoMidnightManual: false,
+      medicarePlacement: false,
+      placementNecessities: {}, // 'ge2' | 'lt2_exception' | 'lt2'
       logs: []
     };
 
@@ -5543,7 +5699,11 @@
       state.redFlags[dx.id] = {};
       state.socialFlags = {};
       state.twoMidnight = 'lt2';
+      state.twoMidnightManual = false;
+      state.medicarePlacement = false;
+      state.placementNecessities = {};
       document.getElementById('case-tag').value = '';
+      rotateCaseCode(false);
       state.patientAge = null;
       state.cfsScore = null;
       state.pawssAssessed = false;
@@ -5816,13 +5976,110 @@
       recalculate();
     }
 
+        const PLACEMENT_NECESSITY_ITEMS = [
+      { id: 'func_decline', label: 'Acute functional decline / failed safe mobility (PT/OT needed)' },
+      { id: 'iv_therapy', label: 'Ongoing IV, parenteral, or titrated hospital-level therapy' },
+      { id: 'monitoring', label: 'Unresolved acute symptoms or serial monitoring / telemetry' },
+      { id: 'active_workup', label: 'Active diagnostic workup or subspecialty stabilization' },
+      { id: 'caregiver_med', label: 'Unsafe home / acute caregiver inability to meet medical needs' }
+    ];
+
+    function computeAutoTwoMidnight() {
+      const dx = getActiveDx();
+      const sc = getActiveScale(dx);
+      const score = computeScore(dx, sc);
+      const vals = getDxScores(getScaleKey(dx.id, sc.id));
+      const interp = sc.scoreType === 'psi' ? interpretPsi(sc, vals, score) : interpretThreshold(sc, score);
+      const rfVals = getDxFlags(dx.id);
+      const inpCount = dx.redFlags.filter(f => rfVals[f.id] && f.sev === 'inp').length;
+      const obsCount = dx.redFlags.filter(f => rfVals[f.id] && f.sev === 'obs').length;
+      const cfs = state.cfsScore;
+      const pawss = getPawssScore();
+
+      if (interp.level === 'high' || inpCount > 0) {
+        const why = [];
+        if (interp.level === 'high') why.push('high-risk pathway score');
+        if (inpCount > 0) why.push(`${inpCount} inpatient red flag${inpCount > 1 ? 's' : ''}`);
+        return { tm: 'ge2', reason: `High clinical acuity (${why.join(' + ')}) typically spans ≥ 2 midnights.` };
+      }
+      if (obsCount >= 2 || (interp.level === 'mod' && (obsCount > 0 || (cfs !== null && cfs >= 7) || (pawss !== null && pawss >= 4)))) {
+        const why = [];
+        if (interp.level === 'mod') why.push('moderate-risk score');
+        if (obsCount > 0) why.push(`${obsCount} obs-level factor${obsCount > 1 ? 's' : ''}`);
+        if (cfs !== null && cfs >= 7) why.push(`CFS ${cfs}`);
+        if (pawss !== null && pawss >= 4) why.push(`PAWSS ${pawss}`);
+        return { tm: 'ge2', reason: `Combined acute intensity (${why.join(' + ')}) may reasonably span ≥ 2 midnights.` };
+      }
+      return { tm: 'lt2', reason: 'No high-acuity inpatient triggers selected above; expected stay < 2 midnights (Obs or Discharge).' };
+    }
+
     function setTwoMidnight(mode) {
       state.twoMidnight = mode;
+      state.twoMidnightManual = true;
       renderTwoMidnight();
       recalculate();
     }
 
+    function resetTwoMidnightAuto() {
+      state.twoMidnightManual = false;
+      const auto = computeAutoTwoMidnight();
+      state.twoMidnight = auto.tm;
+      renderTwoMidnight();
+      recalculate();
+      if (typeof showToast === 'function') showToast('Two-Midnight reverted to auto-inferred');
+    }
+
+    function toggleMedicarePlacement(checked) {
+      state.medicarePlacement = !!checked;
+      renderMedicarePlacementUI();
+      recalculate();
+    }
+
+    function togglePlacementNecessity(id, checked) {
+      if (!state.placementNecessities) state.placementNecessities = {};
+      state.placementNecessities[id] = !!checked;
+      renderMedicarePlacementUI();
+      recalculate();
+    }
+
+    function renderMedicarePlacementUI() {
+      const cb = document.getElementById('medicare-placement-toggle');
+      const panel = document.getElementById('medicare-placement-panel');
+      const itemsEl = document.getElementById('placement-necessity-items');
+      const warnEl = document.getElementById('placement-warning');
+      if (cb) cb.checked = !!state.medicarePlacement;
+      if (!panel || !itemsEl) return;
+      panel.classList.toggle('hidden', !state.medicarePlacement);
+      if (!state.medicarePlacement) return;
+
+      const selected = state.placementNecessities || {};
+      itemsEl.innerHTML = PLACEMENT_NECESSITY_ITEMS.map(it => {
+        const checked = !!selected[it.id];
+        return `
+          <label class="flex items-start gap-2 p-2 rounded-lg border text-[11px] cursor-pointer transition-all ${checked ? 'border-brand-600 bg-white text-slate-900 font-semibold' : 'border-amber-200 bg-white/70 text-slate-700 hover:border-brand-400'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePlacementNecessity('${it.id}', this.checked)" class="mt-0.5 rounded border-slate-300 text-brand-700 focus:ring-brand-500" />
+            <span class="leading-snug">${it.label}</span>
+          </label>
+        `;
+      }).join('');
+
+      const count = PLACEMENT_NECESSITY_ITEMS.filter(it => selected[it.id]).length;
+      if (warnEl) {
+        if (count === 0) {
+          warnEl.textContent = '⚠ Select at least one active hospital-level medical necessity above before attesting ≥ 2 midnights — placement alone is frequently denied on audit.';
+        } else {
+          warnEl.textContent = `✓ ${count} active hospital-level need${count > 1 ? 's' : ''} documented to support defensible Two-Midnight / SNF review.`;
+        }
+      }
+    }
+
+
+
     function renderTwoMidnight() {
+      const auto = computeAutoTwoMidnight();
+      if (!state.twoMidnightManual) {
+        state.twoMidnight = auto.tm;
+      }
       document.querySelectorAll('.tm-btn').forEach(btn => {
         const active = btn.getAttribute('data-tm') === state.twoMidnight;
         if (active) {
@@ -5831,7 +6088,27 @@
           btn.className = 'tm-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-brand-300 transition-all';
         }
       });
+      const pill = document.getElementById('tm-mode-pill');
+      const resetBtn = document.getElementById('tm-reset-auto-btn');
+      const reasonEl = document.getElementById('tm-auto-reason');
+      if (pill) {
+        if (state.twoMidnightManual) {
+          pill.textContent = 'Manual override';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        } else {
+          pill.textContent = 'Auto-inferred';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200';
+        }
+      }
+      if (resetBtn) resetBtn.classList.toggle('hidden', !state.twoMidnightManual);
+      if (reasonEl) {
+        const lbl = auto.tm === 'ge2' ? '≥ 2 Midnights' : '< 2 Midnights';
+        reasonEl.textContent = state.twoMidnightManual
+          ? `Auto suggestion: ${lbl} — ${auto.reason}`
+          : `Auto-inferred (${lbl}): ${auto.reason} Click any option to override.`;
+      }
     }
+
 
     // =========================================================================
     //  CORE DISPOSITION ENGINE
@@ -5875,6 +6152,10 @@
       const triggeredObsFlags = dx.redFlags.filter(f => rfVals[f.id] && f.sev === 'obs');
       const triggeredSocial = SOCIAL_FACTORS.filter(sf => state.socialFlags[sf.id]);
 
+      if (!state.twoMidnightManual) {
+        const autoTm = computeAutoTwoMidnight();
+        state.twoMidnight = autoTm.tm;
+      }
       const tm = state.twoMidnight;
       let status = 'Safe for Discharge';
       let confidence = 'High Confidence';
@@ -5960,6 +6241,18 @@
           }
         } else {
           drivers.push(`PAWSS ${pawssScore}/10 — low risk of complicated alcohol withdrawal`);
+        }
+      }
+
+      // v15: Medicare + Needs SNF / Placement guardrail overlay
+      if (state.medicarePlacement) {
+        const checkedNeeds = PLACEMENT_NECESSITY_ITEMS.filter(it => (state.placementNecessities || {})[it.id]);
+        drivers.push(`Medicare + SNF/Placement flagged (${checkedNeeds.length} active hospital-level need${checkedNeeds.length === 1 ? '' : 's'} checked)`);
+        if (status !== 'Inpatient Admission') {
+          borderline = (borderline ? borderline + ' ' : '') + 'Medicare SNF 3-midnight risk: Observation nights do not count toward Part A SNF coverage (42 CFR § 409.30). Review whether active hospital-level needs support a defensible ≥ 2-midnight inpatient attestation (placement alone does not satisfy 42 CFR § 412.3).';
+          if (auditRisk === 'Low') auditRisk = 'Moderate';
+        } else if (checkedNeeds.length === 0) {
+          borderline = (borderline ? borderline + ' ' : '') + 'Audit note: Select active hospital-level medical necessities supporting ≥ 2 midnights — avoid citing placement alone.';
         }
       }
 
@@ -6063,6 +6356,8 @@
       ).join('');
 
       // Copy-ready Clinical Justification Note
+      renderTwoMidnight();
+      renderMedicarePlacementUI();
       document.getElementById('justification-note').value = buildJustificationNote(res);
       if (window.lucide) lucide.createIcons();
     }
@@ -6074,7 +6369,7 @@
         header,
         `Primary Condition: ${res.dx.name}`,
         ...(state.patientAge !== null ? [`Patient Age: ${state.patientAge} years (sex-neutral)`] : []),
-        ...(state.cfsScore !== null ? [`Baseline Frailty: CFS ${state.cfsScore} — ${(CFS_LEVELS.find(l => l.score === state.cfsScore) || {}).label || ''} (CFS v2.0)`] : []),
+        ...(state.cfsScore !== null ? [`Baseline Frailty: ${(CFS_LEVELS.find(l => l.score === state.cfsScore) || {}).label || ''} (CFS ${state.cfsScore}, CFS v2.0)`] : []),
         ...(getPawssScore() !== null ? [`Universal PAWSS: ${getPawssScore()}/10 (${getPawssScore() >= 4 ? 'High Risk ≥ 4 — Complicated/Severe AWS' : 'Low Risk < 4'})`] : []),
         `Validated Scale: ${res.sc.scoringSystem} = ${res.scoreDisplay} (${res.interp.tier})`,
         `Recommended Status: ${res.status} (${res.confidence})`,
@@ -6115,7 +6410,18 @@
         : res.tm === 'lt2_exception'
           ? 'Expected stay < 2 midnights; meets CMS case-by-case exception rationale based on acute risk & intensity (§ 412.3(d)(3)).'
           : 'Expected duration of hospital care is < 2 midnights; aligns with Observation or outpatient discharge.';
-      lines.push(`TWO-MIDNIGHT CHECK: ${tmText}`);
+      const tmSourceTag = state.twoMidnightManual ? ' [clinician override]' : ' [auto-inferred from assessment]';
+      lines.push(`TWO-MIDNIGHT CHECK${tmSourceTag}: ${tmText}`);
+      if (state.medicarePlacement) {
+        const checkedNeeds = PLACEMENT_NECESSITY_ITEMS.filter(it => (state.placementNecessities || {})[it.id]);
+        if (checkedNeeds.length > 0) {
+          lines.push('MEDICARE SNF / PLACEMENT GUARDRAIL (42 CFR § 409.30 / § 412.3):');
+          checkedNeeds.forEach(it => lines.push(`- ${it.label}`));
+          lines.push('  (Inpatient medical necessity grounded in active hospital-level care above; SNF placement need noted for care coordination only.)');
+        } else {
+          lines.push('MEDICARE SNF / PLACEMENT NOTE: Placement need flagged; document specific active hospital-level medical necessities before attesting ≥ 2 midnights (placement alone does not establish inpatient status under 42 CFR § 412.3).');
+        }
+      }
       const jPawss = getPawssScore();
       if (jPawss !== null && jPawss >= 4) {
         lines.push(`ALCOHOL WITHDRAWAL RISK (PAWSS ${jPawss}/10 ≥ 4): Elevated risk of severe/complicated alcohol withdrawal; initiate prophylaxis and symptom-triggered monitoring (CIWA-Ar, mMINDS, or BAWS). Ref: Maldonado et al., Alcohol 2014 / Alcohol Alcohol 2015.`);
@@ -6130,6 +6436,7 @@
       }
       lines.push('');
       lines.push(`Ref: ${res.sc.citation}`);
+      if (state.caseCode) lines.push(`CDS Ref: ${state.caseCode}`);
       return lines.join('\n');
     }
 
@@ -6205,12 +6512,16 @@
         toolRecommendation: res.status,
         actualOutcome: document.getElementById('modal-outcome').value,
         payerType: document.getElementById('modal-payer').value,
+        caseCode: state.caseCode || generateCaseCode(),
+        entryType: 'case',
+        followupStatus: '',
         note: document.getElementById('modal-note').value.trim()
       };
       state.logs.unshift(entry);
       saveLogs();
+      postWebhookRow(buildWebhookPayload(entry), true);
       closeLogModal();
-      showToast(`Logged ${entry.id} (${entry.actualOutcome})`);
+      showToast(`Logged ${entry.caseCode} (${entry.actualOutcome})`);
       if (state.activeTab === 'analytics') renderAnalytics();
     }
 
@@ -6279,6 +6590,7 @@
     }
 
     function renderAnalytics() {
+      if (typeof renderWebhookStatus === 'function') renderWebhookStatus();
       const logs = state.logs;
       const total = logs.length;
 
@@ -6318,7 +6630,7 @@
           return `
             <tr class="hover:bg-slate-50/80">
               <td class="py-2.5 px-4 whitespace-nowrap">
-                <div class="font-bold text-slate-900">${l.id}</div>
+                <div class="font-mono font-bold text-slate-900">${l.caseCode || l.id}${l.entryType === 'followup' ? ' <span class="ml-1 text-[9px] font-sans font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">FU</span>' : ''}</div>
                 <div class="text-[11px] text-slate-400">${dt}</div>
               </td>
               <td class="py-2.5 px-4 font-medium">${l.dxName}</td>
@@ -6465,7 +6777,7 @@
         mime = 'application/json';
         filename = `ed_disposition_cases_${dateStr}.json`;
       } else {
-        const headers = ['id', 'timestamp', 'dxId', 'dxName', 'scoreName', 'score', 'patientAge', 'cfsScore', 'pawssScore', 'redFlagCount', 'socialCount', 'twoMidnight', 'toolRecommendation', 'actualOutcome', 'payerType', 'note'];
+        const headers = ['caseCode', 'entryType', 'id', 'timestamp', 'dxId', 'dxName', 'scoreName', 'score', 'patientAge', 'cfsScore', 'pawssScore', 'redFlagCount', 'socialCount', 'twoMidnight', 'toolRecommendation', 'actualOutcome', 'followupStatus', 'payerType', 'note'];
         const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const rows = state.logs.map(l => headers.map(h => escape(l[h])).join(','));
         content = [headers.join(','), ...rows].join('\n');
@@ -6537,6 +6849,290 @@
         applyThemeUI(cur);
       }
     })();
+
+  
+    // =========================================================================
+    //  v13: RANDOM NON-PHI CASE CODE, FOLLOW-UP LOOKUP & OPTIONAL SHEET SYNC
+    // =========================================================================
+    const APP_VERSION = 'v13';
+    const CASE_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // excludes 0, O, 1, I, L
+    const WEBHOOK_URL_KEY = 'ed_cds_webhook_url';
+    const SYNC_QUEUE_KEY = 'ed_cds_sync_queue_v1';
+
+    function generateCaseCode() {
+      let out = '';
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(6);
+        window.crypto.getRandomValues(arr);
+        for (let i = 0; i < 6; i++) out += CASE_CODE_CHARS[arr[i] % CASE_CODE_CHARS.length];
+      } else {
+        for (let i = 0; i < 6; i++) out += CASE_CODE_CHARS[Math.floor(Math.random() * CASE_CODE_CHARS.length)];
+      }
+      return `ED-${out}`;
+    }
+
+    function rotateCaseCode(announce) {
+      state.caseCode = generateCaseCode();
+      const el = document.getElementById('active-case-code');
+      if (el) el.textContent = state.caseCode;
+      if (typeof recalculate === 'function') recalculate();
+      if (announce && typeof showToast === 'function') showToast(`New case code: ${state.caseCode}`);
+    }
+
+    function normalizeCaseCode(raw) {
+      let s = String(raw || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').trim();
+      if (!s) return '';
+      if (/^[A-Z0-9]{6}$/.test(s)) s = `ED-${s}`;
+      return s;
+    }
+
+    function jumpToFollowup(code) {
+      switchTab('analytics');
+      const inp = document.getElementById('followup-code-input');
+      if (inp) {
+        inp.value = normalizeCaseCode(code || state.caseCode);
+        lookupFollowupCode();
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function handleFollowupCodeInput(val) {
+      const box = document.getElementById('followup-lookup-result');
+      if (box && !val.trim()) box.classList.add('hidden');
+    }
+
+    function findLatestLogByCode(code) {
+      const target = normalizeCaseCode(code);
+      if (!target) return null;
+      return state.logs.find(l => normalizeCaseCode(l.caseCode || l.id) === target) || null;
+    }
+
+    function lookupFollowupCode() {
+      const inp = document.getElementById('followup-code-input');
+      const box = document.getElementById('followup-lookup-result');
+      if (!inp || !box) return;
+      const code = normalizeCaseCode(inp.value);
+      inp.value = code;
+      if (!code) {
+        box.classList.add('hidden');
+        return;
+      }
+      const match = findLatestLogByCode(code);
+      box.classList.remove('hidden');
+      if (match) {
+        const dt = match.timestamp ? new Date(match.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="font-mono font-bold text-brand-800">${code}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Found locally</span>
+          </div>
+          <div class="text-slate-700 leading-relaxed">
+            <strong>${match.dxName || match.dxId || 'Unknown pathway'}</strong> · ${match.scoreName ? `${match.scoreName}: <strong>${match.score}</strong> · ` : ''}Recommended: <strong>${match.toolRecommendation || '—'}</strong>
+            ${match.actualOutcome ? ` · Prior Actual: <strong>${match.actualOutcome}</strong>` : ''}
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1">
+            ${match.patientAge != null ? `${match.patientAge}y · ` : ''}${match.cfsScore != null ? `CFS ${match.cfsScore} · ` : ''}${match.pawssScore != null ? `PAWSS ${match.pawssScore} · ` : ''}${dt}
+          </div>
+        `;
+        const actSel = document.getElementById('followup-actual-dispo');
+        if (actSel && match.actualOutcome) {
+          for (const opt of actSel.options) {
+            if (opt.value === match.actualOutcome) actSel.value = opt.value;
+          }
+        }
+      } else {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span class="font-mono font-bold text-slate-800">${code}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Not in local log</span>
+          </div>
+          <div class="text-slate-600 leading-relaxed">
+            Not found on this device (normal if assessed on another workstation). You can still submit a de-identified follow-up row tagged with <span class="font-mono font-semibold">${code}</span>.
+          </div>
+        `;
+      }
+    }
+
+    function buildWebhookPayload(entry) {
+      const scoresSummary = entry.scoreName
+        ? `${entry.scoreName}: ${entry.score}${entry.redFlagCount ? ` (${entry.redFlagCount} red flags)` : ''}`
+        : (entry.scoresSummary || '');
+      return {
+        case_code: entry.caseCode || entry.id || '',
+        timestamp_iso: entry.timestamp || new Date().toISOString(),
+        entry_type: entry.entryType || 'case',
+        pathway_id: entry.dxId || '',
+        pathway_name: entry.dxName || '',
+        scores_summary: scoresSummary,
+        age: entry.patientAge != null ? String(entry.patientAge) : '',
+        cfs: entry.cfsScore != null ? String(entry.cfsScore) : '',
+        pawss: entry.pawssScore != null ? String(entry.pawssScore) : '',
+        recommended_dispo: entry.toolRecommendation || '',
+        two_midnight: entry.twoMidnight || '',
+        actual_dispo: entry.actualOutcome || '',
+        followup_status: entry.followupStatus || '',
+        notes: entry.note || '',
+        app_version: APP_VERSION
+      };
+    }
+
+    function getWebhookUrl() {
+      try { return (localStorage.getItem(WEBHOOK_URL_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function getSyncQueue() {
+      try {
+        const raw = localStorage.getItem(SYNC_QUEUE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveSyncQueue(q) {
+      try { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+      renderWebhookStatus();
+    }
+
+    function renderWebhookStatus() {
+      const pill = document.getElementById('webhook-status-pill');
+      const inp = document.getElementById('webhook-url-input');
+      const flushBtn = document.getElementById('webhook-flush-btn');
+      const url = getWebhookUrl();
+      const qLen = getSyncQueue().length;
+
+      if (inp && document.activeElement !== inp) inp.value = url;
+      if (pill) {
+        if (!url) {
+          pill.textContent = 'Local Only';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        } else if (qLen > 0) {
+          pill.textContent = `Queued (${qLen})`;
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        } else {
+          pill.textContent = 'Sync Enabled';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+      }
+      if (flushBtn) {
+        if (url && qLen > 0) {
+          flushBtn.classList.remove('hidden');
+          flushBtn.textContent = `Retry Queue (${qLen})`;
+        } else {
+          flushBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function saveWebhookUrl() {
+      const inp = document.getElementById('webhook-url-input');
+      const val = (inp ? inp.value : '').trim();
+      if (!val) { clearWebhookUrl(); return; }
+      if (!/^https:\/\/script\.google\.com\//i.test(val) && !/^https:\/\//i.test(val)) {
+        showToast('Enter a valid https:// Apps Script Web App URL.');
+        return;
+      }
+      try { localStorage.setItem(WEBHOOK_URL_KEY, val); } catch (e) {}
+      renderWebhookStatus();
+      showToast('Google Sheet sync URL saved.');
+    }
+
+    function clearWebhookUrl() {
+      try { localStorage.removeItem(WEBHOOK_URL_KEY); } catch (e) {}
+      const inp = document.getElementById('webhook-url-input');
+      if (inp) inp.value = '';
+      renderWebhookStatus();
+      showToast('Google Sheet sync disabled (local only).');
+    }
+
+    async function postWebhookRow(payload, queueOnFail) {
+      const url = getWebhookUrl();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (e) {
+        if (queueOnFail) {
+          const q = getSyncQueue();
+          q.push(payload);
+          saveSyncQueue(q);
+        }
+        return false;
+      }
+    }
+
+    async function flushSyncQueue() {
+      const url = getWebhookUrl();
+      if (!url) return;
+      const q = getSyncQueue();
+      if (q.length === 0) return;
+      const remaining = [];
+      let sent = 0;
+      for (const payload of q) {
+        const ok = await postWebhookRow(payload, false);
+        if (ok) sent++;
+        else remaining.push(payload);
+      }
+      saveSyncQueue(remaining);
+      showToast(remaining.length === 0 ? `Synced ${sent} queued row(s) to Sheet.` : `Synced ${sent}; ${remaining.length} still queued.`);
+    }
+
+    function submitFollowup() {
+      const inp = document.getElementById('followup-code-input');
+      const code = normalizeCaseCode(inp ? inp.value : '');
+      if (!code || code.length < 5) {
+        showToast('Enter a valid ED-XXXXXX case code first.');
+        return;
+      }
+      const match = findLatestLogByCode(code);
+      const actualOutcome = document.getElementById('followup-actual-dispo').value;
+      const followupStatus = document.getElementById('followup-status').value;
+      const note = document.getElementById('followup-notes').value.trim();
+
+      const entry = {
+        id: `FU-${String(state.logs.length + 1).padStart(3, '0')}`,
+        caseCode: code,
+        entryType: 'followup',
+        timestamp: new Date().toISOString(),
+        dxId: match ? match.dxId : '',
+        dxName: match ? match.dxName : 'Cross-Device Follow-Up',
+        scoreName: match ? match.scoreName : '',
+        score: match ? match.score : '',
+        redFlagCount: match ? (match.redFlagCount || 0) : 0,
+        socialCount: match ? (match.socialCount || 0) : 0,
+        patientAge: match ? match.patientAge : null,
+        cfsScore: match ? match.cfsScore : null,
+        pawssScore: match ? match.pawssScore : null,
+        twoMidnight: match ? (match.twoMidnight || '') : '',
+        toolRecommendation: match ? (match.toolRecommendation || '') : '',
+        actualOutcome,
+        followupStatus,
+        payerType: match ? (match.payerType || 'Unknown') : 'Unknown',
+        note
+      };
+
+      state.logs.unshift(entry);
+      saveLogs();
+      postWebhookRow(buildWebhookPayload(entry), true);
+      document.getElementById('followup-notes').value = '';
+      lookupFollowupCode();
+      renderAnalytics();
+      renderWebhookStatus();
+      showToast(`Follow-up saved for ${code} (${followupStatus})`);
+    }
+
+    // Initialize v13 case code & webhook UI
+    if (!state.caseCode) {
+      state.caseCode = generateCaseCode();
+    }
+    const _initCodeEl = document.getElementById('active-case-code');
+    if (_initCodeEl) _initCodeEl.textContent = state.caseCode;
+    if (typeof renderWebhookStatus === 'function') renderWebhookStatus();
+    if (typeof recalculate === 'function' && DIAGNOSES && DIAGNOSES.length) recalculate();
 
   </script>
 </body>
